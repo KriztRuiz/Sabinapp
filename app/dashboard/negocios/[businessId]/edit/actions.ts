@@ -1697,61 +1697,24 @@ export async function setBusinessMediaAsCover(
     "Inicia sesión para editar imágenes.",
   );
 
-  const { data: existingMedia, error: existingMediaError } = await supabase
-    .from("business_media")
-    .select("id, type, url, alt_text, is_active, is_cover, sort_order")
-    .eq("id", mediaId)
-    .eq("business_id", businessId)
-    .single();
-
-  if (existingMediaError || !existingMedia) {
-    redirectToEditBusiness(
-      businessId,
-      "No se encontró la imagen seleccionada.",
-    );
-  }
-
-  const { data: currentCover } = await supabase
-    .from("business_media")
-    .select("id, url, alt_text")
-    .eq("business_id", businessId)
-    .eq("is_cover", true)
-    .maybeSingle();
-
-  const { error: resetCoverError } = await supabase
-    .from("business_media")
-    .update({
-      type: "gallery",
-      is_cover: false,
-      updated_at: getNowIsoTimestamp(),
+  const { data: cover, error } = await supabase
+    .rpc("set_owned_business_cover", {
+      p_business_id: businessId,
+      p_media_id: mediaId,
     })
-    .eq("business_id", businessId)
-    .neq("id", mediaId);
+    .single<{
+      previous_id: string | null;
+      previous_url: string | null;
+      previous_alt: string | null;
+      selected_id: string;
+      selected_url: string | null;
+      selected_alt: string | null;
+    }>();
 
-  if (resetCoverError) {
+  if (error || !cover) {
     redirectToEditBusiness(
       businessId,
-      "No se pudo actualizar la portada anterior. Revisa la galería antes de intentarlo nuevamente.",
-    );
-  }
-
-  const { data: updatedCover, error: updateCoverError } = await supabase
-    .from("business_media")
-    .update({
-      type: "cover",
-      is_cover: true,
-      is_active: true,
-      updated_at: getNowIsoTimestamp(),
-    })
-    .eq("id", mediaId)
-    .eq("business_id", businessId)
-    .select("id")
-    .single();
-
-  if (updateCoverError || !updatedCover) {
-    redirectToEditBusiness(
-      businessId,
-      "No se pudo establecer la nueva portada. Revisa la galería antes de intentarlo nuevamente.",
+      "No se pudo cambiar la portada. Revisa la galería e inténtalo de nuevo.",
     );
   }
 
@@ -1764,14 +1727,14 @@ export async function setBusinessMediaAsCover(
     targetId: mediaId,
     summary: "El dueño cambió la portada de un negocio publicado.",
     beforeData: {
-      cover_media_id: currentCover?.id ?? null,
-      cover_image_url: currentCover?.url ?? null,
-      cover_alt_text: currentCover?.alt_text ?? null,
+      cover_media_id: cover.previous_id,
+      cover_image_url: cover.previous_url,
+      cover_alt_text: cover.previous_alt,
     },
     afterData: {
-      cover_media_id: existingMedia.id,
-      cover_image_url: existingMedia.url,
-      cover_alt_text: existingMedia.alt_text,
+      cover_media_id: cover.selected_id,
+      cover_image_url: cover.selected_url,
+      cover_alt_text: cover.selected_alt,
     },
   });
 
