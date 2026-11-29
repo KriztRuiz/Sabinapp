@@ -1,4 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
+import { hasExpiredEmailLink } from "@/lib/auth/expired-email-link";
 import { NextResponse } from "next/server";
 
 export async function GET(request: Request) {
@@ -6,6 +7,9 @@ export async function GET(request: Request) {
   // Render forwards requests to an internal host. Email links need the public origin.
   const origin = new URL(process.env.RENDER_EXTERNAL_URL || requestUrl.origin).origin;
   const recovery = requestUrl.searchParams.get("next") === "/auth/update-password";
+  if (hasExpiredEmailLink(requestUrl)) {
+    return NextResponse.redirect(new URL("/auth/enlace-vencido", origin));
+  }
   const code = requestUrl.searchParams.get("code");
   const next = requestUrl.searchParams.get("next");
   let destination = new URL("/dashboard", origin);

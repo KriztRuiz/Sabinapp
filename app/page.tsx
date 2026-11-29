@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import ExpiredEmailRedirect from "@/components/auth/expired-email-redirect";
 import { FixedAdBanner } from "@/components/ads/fixed-ad-banner";
 import { PublicInterstitial } from "@/components/ads/public-interstitial";
 import Link from "next/link";
@@ -270,6 +271,7 @@ export default async function Home() {
 
   return (
     <main className="min-h-screen overflow-hidden bg-[#fff7ed] text-gray-950">
+      <ExpiredEmailRedirect />
       <PublicInterstitial
         ads={homeAdsResult.ads}
         enabled={publicInterstitialEnabled}

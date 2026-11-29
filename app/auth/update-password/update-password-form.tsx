@@ -1,6 +1,7 @@
 "use client";
 
 import { createClient } from "@/lib/supabase/client";
+import { hasExpiredEmailLink } from "@/lib/auth/expired-email-link";
 import { useRouter } from "next/navigation";
 import { FormEvent, useEffect, useMemo, useState } from "react";
 
@@ -16,6 +17,10 @@ export default function UpdatePasswordForm() {
 
   useEffect(() => {
     async function prepareRecoverySession() {
+      if (hasExpiredEmailLink(new URL(window.location.href))) {
+        window.location.replace("/auth/enlace-vencido");
+        return;
+      }
       const hash = window.location.hash;
 
       /**
