@@ -238,7 +238,13 @@ export default async function DashboardPage() {
     <main className="mx-auto max-w-5xl px-6 py-10">
       <header className="flex flex-col gap-4 border-b border-gray-200 pb-6 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <p className="text-sm font-medium text-orange-600">Sabinapp</p>
+          <Link
+            href="/"
+            className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-orange-200 px-4 py-2 text-sm font-semibold text-orange-700 hover:bg-orange-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-700"
+          >
+            <span aria-hidden="true">←</span>
+            Volver a Sabinapp
+          </Link>
 
           <h1 className="mt-2 text-3xl font-bold text-gray-950">
             Panel principal
