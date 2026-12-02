@@ -42,6 +42,7 @@ type AdCampaignRow = {
   price_mxn: number | string | null;
 
   requested_days: number | null;
+  billing_unit: string;
   daily_price_mxn: number | string | null;
 
   start_mode: string;
@@ -229,6 +230,7 @@ export default async function AdminAdsPage({
       status,
       price_mxn,
       requested_days,
+      billing_unit,
       daily_price_mxn,
       start_mode,
       requested_start_at,
@@ -495,7 +497,7 @@ export default async function AdminAdsPage({
                           <p className="mt-1 text-gray-600">
                             {campaign.requested_days} día
                             {campaign.requested_days === 1 ? "" : "s"} ·{" "}
-                            {formatMoney(campaign.daily_price_mxn)} al día
+                            {campaign.billing_unit === "week" ? "$150 por semana" : `${formatMoney(campaign.daily_price_mxn)} al día`}
                           </p>
                         ) : (
                           <p className="mt-1 text-gray-600">

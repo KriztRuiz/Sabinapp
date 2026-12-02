@@ -36,6 +36,7 @@ type CampaignRow = {
   campaign_type: string;
   status: string;
 
+  billing_unit: "day" | "week";
   requested_days: number | null;
 
   start_mode: string;
@@ -208,6 +209,7 @@ export default async function EditOwnerAdPage({
       description,
       campaign_type,
       status,
+      billing_unit,
       requested_days,
       start_mode,
       requested_start_at,
@@ -570,6 +572,7 @@ export default async function EditOwnerAdPage({
         />
       ) : currentImageUrl ? (
         <EditAdRequestForm
+          billingUnit={campaign.billing_unit}
           campaignId={campaign.id}
           businessName={
             business.name

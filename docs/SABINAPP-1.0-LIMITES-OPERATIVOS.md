@@ -111,7 +111,8 @@ Sabinapp 1.0 contempla dos formatos principales de campaña.
 - anuncio fijo integrado en ubicaciones permitidas de Sabinapp;
 - cada campaña contiene exactamente 1 imagen;
 - no utiliza video;
-- imagen máxima: 1000 KB.
+- tarifa diaria de $50 MXN o semanal de $150 MXN por 7 días;
+- imagen máxima: 5 MB.
 
 ### Campaña B
 
@@ -127,7 +128,7 @@ Sabinapp 1.0 contempla dos formatos principales de campaña.
 
 No existe un máximo de interstitials por sesión como regla de producto.
 
-Campaña B continúa deshabilitada mientras `interstitial_enabled = false`.
+Campaña B cuesta $100 MXN por día. Para mostrar campañas elegibles, activa `interstitial_enabled` en Supabase y `SABINAPP_INTERSTITIAL_PUBLIC_ENABLED=true` en el despliegue.
 
 ## 7. Sincronización pendiente de publicidad
 

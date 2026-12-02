@@ -32,7 +32,8 @@ Reglas de formato:
 - tipo interno: `fixed_banner`;
 - exactamente 1 imagen por campaña;
 - no admite video;
-- imagen máxima: 1000 KB;
+- tarifa diaria de $50 MXN o semanal de $150 MXN por 7 días;
+- imagen máxima: 5 MB;
 - debe identificarse claramente como publicidad o promoción;
 - no reproduce sonido;
 - no abre destinos automáticamente.
@@ -70,7 +71,7 @@ No existe un máximo de interstitials por sesión como regla de producto.
 
 Campaña B fue implementada y probada en entorno local con imágenes y video.
 
-Permanece deshabilitada mientras `interstitial_enabled = false`. Su activación pública requiere una decisión explícita y pruebas en producción.
+Campaña B cuesta $100 MXN por día. Para mostrar campañas elegibles, activa `interstitial_enabled` en Supabase y `SABINAPP_INTERSTITIAL_PUBLIC_ENABLED=true` en el despliegue.
 
 En la navegación desde «Ver negocio» hacia una página interna del anunciante, se excluye temporalmente esa misma campaña para evitar su repetición inmediata. Otras campañas elegibles pueden seguir participando.
 
@@ -226,7 +227,7 @@ Reglas de producto:
 
 - Campaña A: exactamente una imagen;
 - Campaña B: de 1 a 6 imágenes o un video;
-- máximo de imagen publicitaria: 1000 KB;
+- máximo por imagen: 5 MB para A y 1000 KB para B;
 - máximo de video publicitario: 16000 KB;
 - probabilidad de Campaña B: 1/8;
 - espera para cerrar Campaña B: 10 segundos;

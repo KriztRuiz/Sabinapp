@@ -1,5 +1,7 @@
 "use client";
 
+import { FixedBannerPricing } from "../fixed-banner-pricing";
+
 import {
   useMemo,
   useState,
@@ -322,7 +324,7 @@ export function AdRequestForm({ businesses }: Props) {
             </span>
 
             <span className="mt-3 block text-sm text-gray-700">
-              $50 MXN por día
+              $50 MXN por día o $150 MXN por semana
             </span>
 
             <span className="mt-1 block text-xs text-gray-500">
@@ -355,7 +357,7 @@ export function AdRequestForm({ businesses }: Props) {
             </span>
 
             <span className="mt-1 block text-xs text-gray-500">
-              De 1 a 6 imágenes. El video se habilitará en la siguiente fase.
+              De 1 a 6 imágenes. También puedes elegir un video.
             </span>
           </button>
         </div>
@@ -445,6 +447,7 @@ export function AdRequestForm({ businesses }: Props) {
 
               <input
                 name="imageFile"
+                onChange={event => event.currentTarget.setCustomValidity((event.currentTarget.files?.[0]?.size ?? 0) > 5 * 1024 * 1024 ? "Elige una imagen de hasta 5 MB." : "")}
                 type="file"
                 required
                 accept="image/jpeg,image/png,image/webp"
@@ -452,7 +455,7 @@ export function AdRequestForm({ businesses }: Props) {
               />
 
               <span className="mt-2 block text-xs leading-5 text-gray-500">
-                JPEG, PNG o WebP. Máximo 1000 KB. Esta campaña utiliza exactamente una imagen.
+                JPEG, PNG o WebP. Máximo 5 MB. Esta campaña utiliza exactamente una imagen.
               </span>
             </label>
           ) : (
@@ -550,6 +553,7 @@ export function AdRequestForm({ businesses }: Props) {
         </div>
       </section>
 
+      {campaignType === "fixed_banner" ? <FixedBannerPricing /> : (
       <section className="rounded-3xl border border-violet-200 bg-violet-50 p-6 shadow-sm">
         <h2 className="text-xl font-black text-gray-950">
           Duración y precio
@@ -606,6 +610,7 @@ export function AdRequestForm({ businesses }: Props) {
           anuncio haya sido revisado y aprobado.
         </p>
       </section>
+      )}
 
       <section className="rounded-3xl border border-gray-200 bg-white p-6 shadow-sm">
         <h2 className="text-xl font-black text-gray-950">

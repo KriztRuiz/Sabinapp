@@ -17,7 +17,7 @@ const SAFE_FIXED_AD_RPC_MESSAGES = new Set([
   "Debes seleccionar fecha y hora para un anuncio programado.",
   "La fecha y hora solicitadas deben estar en el futuro.",
   "Campaña A sólo acepta imágenes JPEG, PNG o WebP.",
-  "La imagen del anuncio no puede superar 1000 KB.",
+  "La imagen del anuncio no puede superar 5 MB.",
   "El archivo del anuncio está vacío o no tiene tamaño válido.",
   "Debes seleccionar un contacto del negocio.",
   "El contacto seleccionado no está disponible para este negocio.",
@@ -179,7 +179,7 @@ function parseScheduledDate(value: string) {
 
 
 const AD_ASSETS_BUCKET = "ad-assets";
-const AD_IMAGE_MAX_BYTES = 1000 * 1024;
+const AD_IMAGE_MAX_BYTES = 5 * 1024 * 1024;
 
 const AD_IMAGE_EXTENSION_BY_MIME = {
   "image/jpeg": "jpg",
@@ -213,7 +213,7 @@ function getAdImageValidationError(
   }
 
   if (file.size > AD_IMAGE_MAX_BYTES) {
-    return "La imagen del anuncio no puede superar 1000 KB.";
+    return "La imagen del anuncio no puede superar 5 MB.";
   }
 
   return null;
@@ -391,11 +391,12 @@ export async function submitOwnerAdRequest(
   }
 
   const { error } = await supabase.rpc(
-    "submit_ad_request_storage",
+    "submit_fixed_banner_priced",
     {
       p_business_id: businessId,
       p_title: title,
       p_description: description || null,
+      p_billing_unit: String(formData.get("billingUnit") ?? "day"),
       p_requested_days: requestedDays,
       p_start_mode: startMode,
       p_requested_start_at: requestedStartAt,
@@ -695,12 +696,13 @@ export async function resubmitOwnerAdRequest(
   }
 
   const { error } = await supabase.rpc(
-    "resubmit_ad_request_storage",
+    "resubmit_fixed_banner_priced",
     {
       p_campaign_id: campaignId,
       p_title: title,
       p_description:
         description || null,
+      p_billing_unit: String(formData.get("billingUnit") ?? "day"),
       p_requested_days: requestedDays,
       p_start_mode: startMode,
       p_requested_start_at:

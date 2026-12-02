@@ -1,5 +1,7 @@
 "use client";
 
+import { FixedBannerPricing } from "../../fixed-banner-pricing";
+
 import {
   useState,
 } from "react";
@@ -22,6 +24,7 @@ type Props = {
   title: string;
   description: string;
 
+  billingUnit: "day" | "week";
   requestedDays: number;
   startMode: string;
   requestedStartAt: string;
@@ -75,6 +78,7 @@ export function EditAdRequestForm({
   businessName,
   title,
   description,
+  billingUnit,
   requestedDays,
   startMode: initialStartMode,
   requestedStartAt,
@@ -83,9 +87,6 @@ export function EditAdRequestForm({
   contacts,
   correctionNotes,
 }: Props) {
-  const [days, setDays] = useState(
-    requestedDays,
-  );
 
   const [startMode, setStartMode] =
     useState(initialStartMode);
@@ -95,10 +96,6 @@ export function EditAdRequestForm({
     setTargetChoice,
   ] = useState(initialTargetChoice);
 
-  const totalPrice =
-    Number.isFinite(days) && days > 0
-      ? days * 50
-      : 0;
 
   return (
     <form
@@ -178,13 +175,14 @@ export function EditAdRequestForm({
 
             <input
               name="imageFile"
+                onChange={event => event.currentTarget.setCustomValidity((event.currentTarget.files?.[0]?.size ?? 0) > 5 * 1024 * 1024 ? "Elige una imagen de hasta 5 MB." : "")}
               type="file"
               accept="image/jpeg,image/png,image/webp"
               className="mt-2 w-full rounded-xl border border-gray-300 px-4 py-3 text-sm"
             />
 
             <span className="mt-2 block text-xs text-gray-500">
-              JPEG, PNG o WebP. Máximo 1000 KB. Si no seleccionas otro archivo, se conservará la imagen actual.
+              JPEG, PNG o WebP. Máximo 5 MB. Si no seleccionas otro archivo, se conservará la imagen actual.
             </span>
           </label>
 
@@ -199,63 +197,7 @@ export function EditAdRequestForm({
         </div>
       </section>
 
-      <section className="rounded-3xl border border-violet-200 bg-violet-50 p-6 shadow-sm">
-        <h2 className="text-xl font-black text-gray-950">
-          Duración y precio
-        </h2>
-
-        <p className="mt-2 text-sm text-gray-700">
-          El precio permanece en $50 MXN por día.
-        </p>
-
-        <div className="mt-6 grid gap-5 sm:grid-cols-2">
-          <label>
-            <span className="text-sm font-bold text-gray-700">
-              Número de días
-            </span>
-
-            <input
-              name="requestedDays"
-              type="number"
-              required
-              min="1"
-              step="1"
-              value={days}
-              onChange={(event) => {
-                const value = Number(
-                  event.target.value,
-                );
-
-                setDays(
-                  Number.isFinite(value)
-                    ? value
-                    : 1,
-                );
-              }}
-              className="mt-2 w-full rounded-xl border border-violet-300 bg-white px-4 py-3 text-sm"
-            />
-          </label>
-
-          <div className="rounded-2xl bg-white p-5">
-            <p className="text-sm font-semibold text-gray-500">
-              Total actualizado
-            </p>
-
-            <p className="mt-2 text-3xl font-black text-violet-950">
-              ${totalPrice.toLocaleString(
-                "es-MX",
-              )}{" "}
-              MXN
-            </p>
-
-            <p className="mt-1 text-xs font-semibold text-violet-700">
-              {days > 0
-                ? `${days} × $50`
-                : "$50 por día"}
-            </p>
-          </div>
-        </div>
-      </section>
+      <FixedBannerPricing initialUnit={billingUnit} initialDays={requestedDays} />
 
       <section className="rounded-3xl border border-gray-200 bg-white p-6 shadow-sm">
         <h2 className="text-xl font-black text-gray-950">
