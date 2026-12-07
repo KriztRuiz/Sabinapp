@@ -2,6 +2,7 @@
 
 import type { Metadata } from "next";
 import "./globals.css";
+import SpanishFormValidation from "@/components/spanish-form-validation";
 
 export const metadata: Metadata = {
   title: "Sabinapp",
@@ -15,7 +16,10 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="es">
-      <body>{children}</body>
+      <body>
+        <SpanishFormValidation />
+        {children}
+      </body>
     </html>
   );
 }
