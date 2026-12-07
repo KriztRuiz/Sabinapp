@@ -93,3 +93,19 @@ No se ha modificado código ni base de datos en esta entrega; lint/build pendien
 | 2026-12-03 | General | Hoja de ruta creada | Este archivo | Auditar código y datos reales |
 
 Complementos: `SABINAPP-LEGAL-PRESENCIAL.md`, `SABINAPP-LEGAL-EXTERNO-ONLINE.md`. No constituye certificación de cumplimiento.
+
+## Actualización 2026-12-04 — L2.5
+
+I-24: creados `LICENSE`, `COPYRIGHT.md` y `THIRD-PARTY-NOTICES.md` como documentación inicial; avisos completos pendientes. I-25: inventario parcial en `SABINAPP-PROPIEDAD-INTELECTUAL.md` y `SABINAPP-LICENCIAS-TERCEROS.md`. I-26 e I-27 pendientes. No se modifica lógica, interfaz ni base de datos en L2.5. No publicar estos documentos internos como políticas de usuario sin revisión.
+
+## Actualización 2026-12-04 — L4.1/L4.2
+
+I-16: inventario estructural real de 46 tablas, RLS habilitado en todas, dos buckets; tratamiento efectivo y permisos detallados pendientes. Evidencia en `SABINAPP-INVENTARIO-DATOS-PERSONALES.md`. Consulta de diagnóstico no destructiva en `../sql/sabinapp-privacidad-diagnostico-l4.sql`, aún no ejecutada en esta fase. I-17 a I-23 pendientes. Edad mínima real 13 años, sexo obligatorio; cambios sujetos a decisión expresa y revisión de dependencias. No se modificó Supabase.
+
+## Decisión del fundador — 2026-12-06
+
+Edad mínima 13 años con protección reforzada; sexo opcional; nacimiento completo y nombre completo obligatorios; teléfono opcional; métricas individuales limitadas y agregadas. Sustituye propuestas previas incompatibles. Véase `SABINAPP-DECISIONES-PRIVACIDAD.md` para requisitos P0 y secuencia. No activar registro público de adolescentes hasta validar protecciones. Sin cambios de esquema ni borrados en esta fase.
+
+## Actualización 2026-12-06 — L4.4/L4.5
+
+Diagnóstico aportado: profiles.sex admite NULL y CHECK admite valores válidos; completitud exigía sexo en sync_profile_is_adult_verified y handle_new_auth_user. Migración preparada en ../sql/sabinapp-privacidad-sexo-opcional-l4.sql; ejecución en beta pendiente de confirmar. Cambios locales en registro, edición de perfil y tres comprobaciones de completitud; no desplegar hasta validar SQL y pruebas funcionales. Sin cambios a RLS ni registros existentes. Cron activo 03:00 UTC, diez últimas ejecuciones exitosas. Protección de fecha de nacimiento y transición a mayoría de edad pendientes en L4.6.

@@ -76,3 +76,9 @@ Referencia IMPI en línea: $2,813.77 MXN por clase (IVA incluido, FAQ oficial; f
 | 2026-12-03 | Búsqueda y seis fichas | Sin coincidencia exacta; expediente 1801602 sin resolución verificada | Consulta manual ViDoc |
 
 Complementos: `SABINAPP-LEGAL-PRESENCIAL.md` y `SABINAPP-LEGAL-INTERNO.md`. No sustituye revisión profesional puntual cuando corresponda.
+
+## Actualización 2026-12-04 — L2.5
+
+ViDoc enumera cuatro documentos del expediente 1801602, pero falla tanto en consulta manual como automatizada. Último oficio MA/S/2018/0049103 (23/01/2018); oficio de anterioridad MA/S/2017/0070945 (31/01/2017), notificado 03/04/2017. Consultar https://siga.impi.gob.mx/ o solicitar orientación al IMPI. Resolución y vigencia efectiva pendientes; no pagar todavía.
+
+E-03: revisión preliminar de proveedores documentada en `SABINAPP-LICENCIAS-TERCEROS.md`; contratos específicos, regiones y subprocesadores pendientes. E-02, E-04 y E-09 siguen abiertos. Gasto legal confirmado: $0 MXN.
