@@ -59,7 +59,8 @@ export async function updateProfileFromDashboard(
   const usernameInput = getFormValue(formData, "username");
   const phoneInput = getFormValue(formData, "phone");
   const birthdate = getFormValue(formData, "birthdate");
-  const sex = getFormValue(formData, "sex");
+  const sexInput = getFormValue(formData, "sex");
+  const sex = sexInput === "prefer_not_to_say" ? "" : sexInput;
 
   const privacyAccepted =
     formData.get("privacy_accepted") === "on";
@@ -118,7 +119,7 @@ export async function updateProfileFromDashboard(
     );
   }
 
-  if (!isAllowedSex(sex)) {
+  if (sex && !isAllowedSex(sex)) {
     redirectProfileError(
       "Selecciona una opción válida de sexo.",
     );
@@ -171,7 +172,7 @@ export async function updateProfileFromDashboard(
       full_name: fullName,
       birthdate,
       is_adult_verified: age >= 18,
-      sex,
+      sex: sex || null,
       privacy_accepted_at:
         currentProfile.privacy_accepted_at ?? now,
       profile_completed_at: now,
@@ -198,6 +199,18 @@ export async function updateProfileFromDashboard(
 
   revalidatePath("/dashboard");
   revalidatePath("/dashboard/perfil");
+
+  if (!sex && user.user_metadata?.sex != null) {
+    const { error: metadataError } = await supabase.auth.updateUser({
+      data: { sex: null },
+    });
+
+    if (metadataError) {
+      redirectProfileError(
+        "El perfil se guardó, pero no pudimos retirar el dato de autenticación. Intenta guardar nuevamente.",
+      );
+    }
+  }
 
   redirect(
     `/dashboard/perfil?message=${encodeURIComponent(

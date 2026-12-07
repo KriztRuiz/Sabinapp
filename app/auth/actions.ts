@@ -85,7 +85,8 @@ export async function signUp(formData: FormData) {
   const password = getFormValue(formData, "password");
   const fullName = getFormValue(formData, "full_name");
   const birthdate = getFormValue(formData, "birthdate");
-  const sex = getFormValue(formData, "sex");
+  const sexInput = getFormValue(formData, "sex");
+  const sex = sexInput === "prefer_not_to_say" ? "" : sexInput;
   const privacyAccepted = formData.get("privacy_accepted") === "on";
 
   if (!fullName || fullName.length < 3) {
@@ -104,7 +105,7 @@ export async function signUp(formData: FormData) {
     );
   }
 
-  if (!isAllowedSex(sex)) {
+  if (sex && !isAllowedSex(sex)) {
     redirect("/auth/sign-up?message=Selecciona una opción válida de sexo.");
   }
 
@@ -141,7 +142,7 @@ export async function signUp(formData: FormData) {
       data: {
         full_name: fullName,
         birthdate,
-        sex,
+        sex: sex || null,
         privacy_accepted_at: now,
         profile_completed_at: now,
       },

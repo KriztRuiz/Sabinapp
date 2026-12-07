@@ -17,7 +17,6 @@ function isProfileComplete(profile: ProfileCompletionRow | null) {
     profile?.status === "active" &&
       profile.full_name?.trim() &&
       profile.birthdate &&
-      profile.sex &&
       profile.privacy_accepted_at &&
       profile.profile_completed_at,
   );

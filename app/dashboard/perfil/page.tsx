@@ -27,7 +27,6 @@ function isProfileComplete(profile: ProfileRow | null) {
   return Boolean(
     profile?.full_name?.trim() &&
       profile.birthdate &&
-      profile.sex &&
       profile.privacy_accepted_at &&
       profile.profile_completed_at,
   );
@@ -37,10 +36,10 @@ function getSexLabel(value: string | null) {
   const labels: Record<string, string> = {
     female: "Femenino",
     male: "Masculino",
-    prefer_not_to_say: "Prefiero no decir",
+    prefer_not_to_say: "No decir",
   };
 
-  return value ? labels[value] ?? value : "Sin registrar";
+  return value ? labels[value] ?? value : "No decir";
 }
 
 export default async function DashboardProfilePage({ searchParams }: PageProps) {
@@ -269,21 +268,17 @@ export default async function DashboardProfilePage({ searchParams }: PageProps) 
               htmlFor="sex"
               className="block text-sm font-medium text-gray-800"
             >
-              Sexo
+              Sexo (opcional)
             </label>
             <select
               id="sex"
               name="sex"
-              required
-              defaultValue={profile?.sex ?? ""}
+              defaultValue={profile?.sex === "prefer_not_to_say" ? "" : profile?.sex ?? ""}
               className="mt-2 w-full rounded-lg border border-gray-300 px-3 py-2 text-gray-950 outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-100"
             >
-              <option value="" disabled>
-                Selecciona una opción
-              </option>
+              <option value="">No decir</option>
               <option value="female">Femenino</option>
               <option value="male">Masculino</option>
-              <option value="prefer_not_to_say">Prefiero no decir</option>
             </select>
           </div>
 

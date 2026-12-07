@@ -62,7 +62,6 @@ export default async function DashboardPage() {
   const isProfileComplete = Boolean(
     profile?.full_name?.trim() &&
       profile.birthdate &&
-      profile.sex &&
       profile.privacy_accepted_at &&
       profile.profile_completed_at,
   );

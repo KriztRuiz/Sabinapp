@@ -83,21 +83,17 @@ export default async function SignUpPage({ searchParams }: SignUpPageProps) {
               htmlFor="sex"
               className="block text-sm font-medium text-gray-800"
             >
-              Sexo
+              Sexo (opcional)
             </label>
             <select
               id="sex"
               name="sex"
-              required
               defaultValue=""
               className="mt-2 w-full rounded-lg border border-gray-300 px-3 py-2 text-gray-950 outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-100"
             >
-              <option value="" disabled>
-                Selecciona una opción
-              </option>
+              <option value="">No decir</option>
               <option value="female">Femenino</option>
               <option value="male">Masculino</option>
-              <option value="prefer_not_to_say">Prefiero no decir</option>
             </select>
           </div>
 
