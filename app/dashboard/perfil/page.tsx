@@ -195,6 +195,9 @@ export default async function DashboardProfilePage({ searchParams }: PageProps) 
             <p className="mt-2 text-xs text-gray-500">
               Entre 3 y 30 caracteres. Letras, numeros y guion bajo.
               Se guardara en minusculas y debe ser unico.
+              Tu nombre de usuario es público y aparecerá en tus comentarios y reseñas.
+              Evita usar tu nombre real, teléfono, fecha de nacimiento u otros datos personales.
+              Si lo dejas vacío, aparecerás como Usuario local.
             </p>
           </div>
 
@@ -258,9 +261,15 @@ export default async function DashboardProfilePage({ searchParams }: PageProps) 
               type="date"
               required
               autoComplete="bday"
+              readOnly={Boolean(profile?.birthdate)}
               defaultValue={profile?.birthdate ?? ""}
-              className="mt-2 w-full rounded-lg border border-gray-300 px-3 py-2 text-gray-950 outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-100"
+              className="mt-2 w-full rounded-lg border border-gray-300 px-3 py-2 text-gray-950 outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-100 read-only:bg-gray-100"
             />
+            {profile?.birthdate && (
+              <p className="mt-1 text-sm text-gray-600">
+                Para corregir tu fecha de nacimiento, solicita ayuda a Administración.
+              </p>
+            )}
           </div>
 
           <div>

@@ -1,5 +1,7 @@
 "use server";
 
+import { getAgeFromBirthdate } from "@/lib/time/sabinapp-time";
+
 import { createClient } from "@/lib/supabase/server";
 import { headers } from "next/headers";
 import { revalidatePath } from "next/cache";
@@ -29,26 +31,7 @@ function isAllowedSex(value: string) {
   return ALLOWED_SEX_VALUES.includes(value as (typeof ALLOWED_SEX_VALUES)[number]);
 }
 
-function getAgeFromBirthdate(birthdate: string) {
-  const birthDateValue = new Date(`${birthdate}T00:00:00`);
-  const today = new Date();
 
-  if (Number.isNaN(birthDateValue.getTime())) {
-    return null;
-  }
-
-  let age = today.getFullYear() - birthDateValue.getFullYear();
-  const monthDifference = today.getMonth() - birthDateValue.getMonth();
-
-  if (
-    monthDifference < 0 ||
-    (monthDifference === 0 && today.getDate() < birthDateValue.getDate())
-  ) {
-    age -= 1;
-  }
-
-  return age;
-}
 
 export async function login(formData: FormData) {
   const email = getFormValue(formData, "email");

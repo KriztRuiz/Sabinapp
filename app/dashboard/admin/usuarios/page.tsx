@@ -1,3 +1,4 @@
+import { localMidnightIso } from "@/lib/time/sabinapp-time";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
@@ -5,7 +6,7 @@ import { SubadminRoleAction } from "./subadmin-role-action";
 
 const PAGE_SIZE = 25;
 const MAX_ROLE_ASSIGNMENTS = 500;
-const MONTERREY_OFFSET = "-06:00";
+
 
 function getRecentCutoffIso(days: number): string {
   const millisecondsPerDay = 24 * 60 * 60 * 1000;
@@ -240,11 +241,11 @@ export default async function AdminUsersPage({
       query = query
         .gte(
           "created_at",
-          `${day}T00:00:00${MONTERREY_OFFSET}`,
+          localMidnightIso(day),
         )
         .lt(
           "created_at",
-          `${nextDay(day)}T00:00:00${MONTERREY_OFFSET}`,
+          localMidnightIso(nextDay(day)),
         );
     }
 
@@ -252,11 +253,11 @@ export default async function AdminUsersPage({
       query = query
         .gte(
           "created_at",
-          `${month}-01T00:00:00${MONTERREY_OFFSET}`,
+          localMidnightIso(month + "-01"),
         )
         .lt(
           "created_at",
-          `${nextMonth(month)}-01T00:00:00${MONTERREY_OFFSET}`,
+          localMidnightIso(nextMonth(month) + "-01"),
         );
     }
 

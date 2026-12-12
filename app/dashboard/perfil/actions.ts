@@ -1,5 +1,7 @@
 "use server";
 
+import { getAgeFromBirthdate } from "@/lib/time/sabinapp-time";
+
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
@@ -23,28 +25,7 @@ function isAllowedSex(value: string) {
   );
 }
 
-function getAgeFromBirthdate(birthdate: string) {
-  const birthDateValue = new Date(`${birthdate}T00:00:00`);
-  const today = new Date();
 
-  if (Number.isNaN(birthDateValue.getTime())) {
-    return null;
-  }
-
-  let age = today.getFullYear() - birthDateValue.getFullYear();
-  const monthDifference =
-    today.getMonth() - birthDateValue.getMonth();
-
-  if (
-    monthDifference < 0 ||
-    (monthDifference === 0 &&
-      today.getDate() < birthDateValue.getDate())
-  ) {
-    age -= 1;
-  }
-
-  return age;
-}
 
 function redirectProfileError(message: string): never {
   redirect(
@@ -150,7 +131,7 @@ export async function updateProfileFromDashboard(
   const { data: currentProfile, error: profileError } =
     await supabase
       .from("profiles")
-      .select("privacy_accepted_at")
+      .select("privacy_accepted_at, birthdate")
       .eq("id", user.id)
       .single();
 
@@ -158,6 +139,10 @@ export async function updateProfileFromDashboard(
     redirectProfileError(
       "No pudimos encontrar tu perfil. Intenta iniciar sesión nuevamente.",
     );
+  }
+
+  if (currentProfile.birthdate && birthdate !== currentProfile.birthdate) {
+    redirectProfileError("Para corregir tu fecha de nacimiento, solicita ayuda a Administración.");
   }
 
   const now = new Date().toISOString();
@@ -170,8 +155,7 @@ export async function updateProfileFromDashboard(
       username,
       phone,
       full_name: fullName,
-      birthdate,
-      is_adult_verified: age >= 18,
+      ...(currentProfile.birthdate ? {} : { birthdate }),
       sex: sex || null,
       privacy_accepted_at:
         currentProfile.privacy_accepted_at ?? now,
