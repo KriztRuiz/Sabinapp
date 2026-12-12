@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { createClient } from "@/lib/supabase/server";
+import { createCommercialClient as createClient } from "@/lib/profiles/commercial-client";
 import {
   AdRequestForm,
   type AdBusinessOption,
@@ -76,7 +76,7 @@ export default async function NewOwnerAdPage({
   }
 
   const { data: businessesRaw, error } = await supabase
-    .from("businesses")
+    .rpc("get_my_businesses")
     .select(
       `
       id,

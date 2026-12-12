@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
-import { createClient } from "@/lib/supabase/server";
+import { createCommercialClient as createClient } from "@/lib/profiles/commercial-client";
 
-import { NewBusinessForm } from "./new-business-form";
+import { RestrictedNoticeGate } from "./restricted-notice-gate";
 
 type PageProps = {
   searchParams: Promise<{
@@ -122,7 +122,7 @@ export default async function NewBusinessPage({ searchParams }: PageProps) {
       ) : null}
 
       {canCreateBusiness && !businessTypesError && !categoriesError ? (
-        <NewBusinessForm businessTypes={businessTypes} categories={categories} />
+        <RestrictedNoticeGate businessTypes={businessTypes} categories={categories} />
       ) : null}
     </main>
   );

@@ -5,7 +5,7 @@ import {
   type BusinessSettingsRelation,
 } from "@/lib/landing/business-settings";
 import { getLandingVisualModeOption } from "@/lib/landing/styles";
-import { createClient } from "@/lib/supabase/server";
+import { createCommercialClient as createClient } from "@/lib/profiles/commercial-client";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
@@ -257,7 +257,7 @@ export default async function DashboardBusinessesPage() {
   }
 
   const { data: businessesRaw, error } = await supabase
-    .from("businesses")
+    .rpc("get_my_businesses")
     .select(
       `
       id,

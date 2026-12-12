@@ -2,12 +2,14 @@
 
 "use server";
 
+import { localDateTimeToIso } from "@/lib/time/sabinapp-time";
+
 import {
   isBusinessItemType,
   isBusinessLocationType,
 } from "./business-edit-types";
 import { isLandingVisualMode } from "@/lib/landing/styles";
-import { createClient } from "@/lib/supabase/server";
+import { createCommercialClient as createClient } from "@/lib/profiles/commercial-client";
 import { requireCompleteProfile } from "@/lib/profiles/require-complete-profile";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -68,7 +70,7 @@ export async function updateBusinessLanding(
   );
 
   const { data: business, error: businessError } = await supabase
-    .from("businesses")
+    .rpc("get_my_businesses")
     .select("id, name, slug, owner_id, status, short_description, long_description")
     .eq("id", businessId)
     .eq("owner_id", user.id)
@@ -109,16 +111,14 @@ export async function updateBusinessLanding(
     previousPublicData.visual_mode !== nextPublicData.visual_mode;
 
   const { data: updatedBusiness, error: updateBusinessError } = await supabase
-    .from("businesses")
-    .update({
-      name,
-      short_description: shortDescription,
-      long_description: longDescription || null,
+    .rpc("update_owned_business_content", {
+      p_business_id: businessId,
+      p_name: name,
+      p_short_description: shortDescription,
+      p_long_description: longDescription || null,
     })
-    .eq("id", businessId)
-    .eq("owner_id", user.id)
-    .select("id, name, short_description, long_description, slug")
-    .single();
+    .single()
+    .overrideTypes<{ id: string; name: string; short_description: string; long_description: string | null; slug: string }, { merge: false }>();
 
   if (updateBusinessError || !updatedBusiness) {
     redirect(
@@ -703,7 +703,7 @@ async function getOwnedBusinessContextOrRedirect(
   );
 
   const { data: business, error: businessError } = await supabase
-    .from("businesses")
+    .rpc("get_my_businesses")
     .select("id, name, slug, owner_id, status")
     .eq("id", businessId)
     .eq("owner_id", user.id)
@@ -2350,7 +2350,7 @@ export async function submitBusinessForReview(businessId: string) {
   );
 
   const { data: currentBusiness, error: currentBusinessError } = await supabase
-    .from("businesses")
+    .rpc("get_my_businesses")
     .select("id, status")
     .eq("id", businessId)
     .eq("owner_id", business.owner_id)
@@ -2372,28 +2372,10 @@ export async function submitBusinessForReview(businessId: string) {
     );
   }
 
-  const now = new Date().toISOString();
+  const { error: updateBusinessError } = await supabase
+    .rpc("submit_business_for_review", { p_business_id: businessId });
 
-  const { data: updatedBusiness, error: updateBusinessError } = await supabase
-    .from("businesses")
-    .update({
-      status: "pending_review",
-      is_published: false,
-      submitted_at: now,
-      rejected_at: null,
-      rejected_by: null,
-      rejection_reason: null,
-      hidden_at: null,
-      published_at: null,
-      updated_at: now,
-    })
-    .eq("id", businessId)
-    .eq("owner_id", business.owner_id)
-    .in("status", allowedStatuses)
-    .select("id")
-    .maybeSingle();
-
-  if (updateBusinessError || !updatedBusiness) {
+  if (updateBusinessError) {
     redirectToEditBusiness(
       businessId,
       "No se pudo enviar el negocio a revisión. Inténtalo nuevamente.",
@@ -2424,7 +2406,7 @@ export async function publishApprovedOwnedBusiness(businessId: string) {
   );
 
   const { data: business, error: businessError } = await supabase
-    .from("businesses")
+    .rpc("get_my_businesses")
     .select("id, slug, owner_id, status, expires_at, is_adult_content")
     .eq("id", businessId)
     .eq("owner_id", user.id)
@@ -2456,32 +2438,10 @@ export async function publishApprovedOwnedBusiness(businessId: string) {
     );
   }
 
-  const now = new Date().toISOString();
+  const { error: error } = await supabase
+    .rpc("publish_business", { p_business_id: businessId });
 
-  const { data: publishedBusiness, error } = await supabase
-    .from("businesses")
-    .update({
-      status: "published",
-      is_published: true,
-      show_in_search: !business.is_adult_content,
-      show_in_home: !business.is_adult_content,
-      published_at: now,
-      rejected_at: null,
-      rejected_by: null,
-      rejection_reason: null,
-      suspended_at: null,
-      suspended_by: null,
-      suspension_reason: null,
-      hidden_at: null,
-      updated_at: now,
-    })
-    .eq("id", businessId)
-    .eq("owner_id", user.id)
-    .eq("status", "approved")
-    .select("id")
-    .maybeSingle();
-
-  if (error || !publishedBusiness) {
+  if (error) {
     redirectToEditBusiness(
       businessId,
       "No se pudo publicar el negocio. Intenta de nuevo.",
@@ -2522,7 +2482,7 @@ export async function pausePublishedOwnedBusiness(businessId: string) {
   );
 
   const { data: business, error: businessError } = await supabase
-    .from("businesses")
+    .rpc("get_my_businesses")
     .select("id, slug, owner_id, status, is_published")
     .eq("id", businessId)
     .eq("owner_id", user.id)
@@ -2543,26 +2503,10 @@ export async function pausePublishedOwnedBusiness(businessId: string) {
     );
   }
 
-  const now = new Date().toISOString();
+  const { error: error } = await supabase
+    .rpc("hide_business", { p_business_id: businessId });
 
-  const { data: pausedBusiness, error } = await supabase
-    .from("businesses")
-    .update({
-      status: "hidden",
-      is_published: false,
-      show_in_search: false,
-      show_in_home: false,
-      hidden_at: now,
-      updated_at: now,
-    })
-    .eq("id", businessId)
-    .eq("owner_id", user.id)
-    .eq("status", "published")
-    .eq("is_published", true)
-    .select("id")
-    .maybeSingle();
-
-  if (error || !pausedBusiness) {
+  if (error) {
     redirectToEditBusiness(
       businessId,
       "No se pudo retirar el negocio del público. Intenta de nuevo.",
@@ -2585,18 +2529,8 @@ export async function pausePublishedOwnedBusiness(businessId: string) {
 
 
 function getDateIso(value: string, endOfDay = false) {
-  if (!value) {
-    return null;
-  }
-
-  const time = endOfDay ? "23:59:59" : "00:00:00";
-  const date = new Date(`${value}T${time}`);
-
-  if (Number.isNaN(date.getTime())) {
-    return null;
-  }
-
-  return date.toISOString();
+  if (!value) return null;
+  return localDateTimeToIso(value + (endOfDay ? "T23:59:59" : "T00:00:00"));
 }
 
 export async function updateBusinessClassification(
@@ -2634,7 +2568,7 @@ export async function updateBusinessClassification(
   );
 
   const { data: business, error: businessError } = await supabase
-    .from("businesses")
+    .rpc("get_my_businesses")
     .select("id, slug, owner_id, status")
     .eq("id", businessId)
     .eq("owner_id", user.id)
@@ -2708,25 +2642,14 @@ export async function updateBusinessClassification(
   }
 
   const { data: updatedBusiness, error } = await supabase
-    .from("businesses")
-    .update({
-      business_type_id: businessType.id,
-      category_id: category.id,
-      ...(business.status === "hidden" ? { status: "draft" } : {}),
-      is_adult_content: Boolean(businessType.is_adult_related),
-      requires_age_verification: Boolean(businessType.is_adult_related),
-      show_in_search: false,
-      show_in_home: false,
-      is_published: false,
-      starts_at: startsAt,
-      ends_at: endsAt,
-      expires_at: endsAt,
-      updated_at: new Date().toISOString(),
+    .rpc("update_owned_business_classification", {
+      p_business_id: businessId,
+      p_expected_status: business.status,
+      p_type_id: businessType.id,
+      p_category_id: category.id,
+      p_starts_at: startsAt,
+      p_ends_at: endsAt,
     })
-    .eq("id", businessId)
-    .eq("owner_id", user.id)
-    .eq("status", business.status)
-    .select("id")
     .maybeSingle();
 
   if (error || !updatedBusiness) {

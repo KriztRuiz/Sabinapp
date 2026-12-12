@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { createClient } from "@/lib/supabase/server";
+import { createCommercialClient as createClient } from "@/lib/profiles/commercial-client";
 import { OwnerAdNotice } from "@/components/ads/owner-ad-notice";
 import { ConfirmActionForm } from "@/components/confirm-action-form";
 import {
@@ -197,7 +197,7 @@ export default async function DashboardAdsPage({
   }
 
   const { data: businessesRaw } = await supabase
-    .from("businesses")
+    .rpc("get_my_businesses")
     .select("id, name, slug, status, is_published")
     .eq("owner_id", user.id)
     .order("name", { ascending: true });

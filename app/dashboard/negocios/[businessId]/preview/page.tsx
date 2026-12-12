@@ -15,7 +15,7 @@ import type {
   PublicLandingLocation,
   PublicLandingPhoto,
 } from "@/lib/landing/styles/types";
-import { createClient } from "@/lib/supabase/server";
+import { createCommercialClient as createClient } from "@/lib/profiles/commercial-client";
 import { notFound, redirect } from "next/navigation";
 
 type PageProps = {
@@ -261,7 +261,7 @@ export async function generateMetadata({ params }: PageProps) {
   }
 
   const { data } = await supabase
-    .from("businesses")
+    .rpc("get_my_businesses")
     .select("name, short_description")
     .eq("id", businessId)
     .eq("owner_id", user.id)
@@ -284,7 +284,7 @@ export default async function PublicBusinessPage({ params }: PageProps) {
   const supabase = await createClient();
 
   const { data, error } = await supabase
-    .from("businesses")
+    .rpc("get_my_businesses")
     .select(
       `
       id,

@@ -270,7 +270,7 @@ export async function generateMetadata({ params }: PageProps) {
 
 
   const { data } = await supabase
-    .from("businesses")
+    .rpc("get_admin_businesses")
     .select("name, short_description")
     .eq("id", businessId)
     .maybeSingle();
@@ -292,7 +292,7 @@ export default async function PublicBusinessPage({ params }: PageProps) {
   const supabase = await createClient();
 
   const { data, error } = await supabase
-    .from("businesses")
+    .rpc("get_admin_businesses")
     .select(
       `
       id,

@@ -1,5 +1,7 @@
 "use client";
 
+import { getLocalDateInputValue } from "@/lib/time/sabinapp-time";
+
 import { useMemo, useState } from "react";
 
 import { updateBusinessClassification } from "./actions";
@@ -17,13 +19,7 @@ type BusinessClassificationFormProps = {
   categories: CategoryOption[];
 };
 
-function getDateInputValue(value: string | null) {
-  if (!value) {
-    return "";
-  }
-
-  return value.slice(0, 10);
-}
+const getDateInputValue = getLocalDateInputValue;
 
 export function BusinessClassificationForm({
   business,

@@ -1,9 +1,11 @@
 "use server";
 
+import { localDateTimeToIso } from "@/lib/time/sabinapp-time";
+
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
-import { createClient } from "@/lib/supabase/server";
+import { createCommercialClient as createClient } from "@/lib/profiles/commercial-client";
 import { requireCompleteProfile } from "@/lib/profiles/require-complete-profile";
 
 function getFormText(formData: FormData, key: string) {
@@ -21,22 +23,23 @@ function normalizeSlug(value: string) {
 }
 
 function getDateIso(value: string, endOfDay = false) {
-  if (!value) {
-    return null;
-  }
-
-  const time = endOfDay ? "23:59:59" : "00:00:00";
-  const date = new Date(`${value}T${time}`);
-
-  if (Number.isNaN(date.getTime())) {
-    return null;
-  }
-
-  return date.toISOString();
+  if (!value) return null;
+  return localDateTimeToIso(value + (endOfDay ? "T23:59:59" : "T00:00:00"));
 }
 
 function redirectWithError(message: string): never {
   redirect(`/dashboard/negocios/new?error=${encodeURIComponent(message)}`);
+}
+
+export async function acceptRestrictedNotice(accepted: boolean, version: string): Promise<{ requestId?: string; error?: string }> {
+  if (accepted !== true) return { error: "Debes aceptar el aviso." };
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("accept_business_restricted_notice", {
+    p_accepted: accepted,
+    p_version: version,
+  });
+  if (error || typeof data !== "string") return { error: "No se pudo registrar la aceptaci?n. Verifica que tu perfil est? completo y tengas permiso para crear negocios." };
+  return { requestId: data };
 }
 
 export async function createBusinessFromDashboard(formData: FormData) {
@@ -149,39 +152,26 @@ export async function createBusinessFromDashboard(formData: FormData) {
     redirectWithError("La fecha final no puede ser anterior a la fecha inicial.");
   }
 
-  const now = new Date().toISOString();
-
   const { data: createdBusiness, error } = await supabase
-    .from("businesses")
-    .insert({
-      owner_id: user.id,
-      creation_request_id: creationRequestId,
-      business_type_id: businessType.id,
-      category_id: category.id,
-      name,
-      slug,
-      short_description: shortDescription,
-      long_description: longDescription || null,
-      status: "draft",
-      is_published: false,
-      is_adult_content: Boolean(businessType.is_adult_related),
-      requires_age_verification: Boolean(businessType.is_adult_related),
-      show_in_home: !businessType.is_adult_related,
-      show_in_search: !businessType.is_adult_related,
-      owner_confirmed_authorization: false,
-      starts_at: startsAt,
-      ends_at: endsAt,
-      expires_at: endsAt,
-      updated_at: now,
+    .rpc("create_owned_business", {
+      p_creation_request_id: creationRequestId,
+      p_business_type_id: businessType.id,
+      p_category_id: category.id,
+      p_name: name,
+      p_slug: slug,
+      p_short_description: shortDescription,
+      p_long_description: longDescription || null,
+      p_starts_at: startsAt,
+      p_ends_at: endsAt,
     })
-    .select("id")
-    .single();
+    .single()
+    .overrideTypes<{ id: string }, { merge: false }>();
 
   if (error || !createdBusiness) {
     if (error?.code === "23505") {
       // Distinguir un reintento del mismo propietario de un slug ocupado.
       const { data: previous, error: lookupError } = await supabase
-        .from("businesses")
+        .rpc("get_my_businesses")
         .select("id, status, name, slug, business_type_id, category_id, short_description, long_description, starts_at, ends_at")
         .eq("owner_id", user.id)
         .eq("creation_request_id", creationRequestId)

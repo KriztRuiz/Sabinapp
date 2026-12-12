@@ -6,7 +6,7 @@ import {
   type BusinessSettingsRelation,
 } from "@/lib/landing/business-settings";
 import { getLandingVisualModeOption } from "@/lib/landing/styles";
-import { createClient } from "@/lib/supabase/server";
+import { createCommercialClient as createClient } from "@/lib/profiles/commercial-client";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { BusinessEditForm } from "./business-edit-form";
@@ -179,7 +179,7 @@ export default async function EditBusinessPage({
   }
 
   const { data, error } = await supabase
-    .from("businesses")
+    .rpc("get_my_businesses")
     .select(
       `
       id,

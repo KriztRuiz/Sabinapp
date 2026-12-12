@@ -10,6 +10,8 @@ import {
   publishApprovedBusiness,
   rejectBusinessForReview,
   restoreHiddenBusinessToPublic,
+  suspendBusinessFromAdmin,
+  unsuspendBusinessFromAdmin,
 } from "../actions";
 import { formatDate } from "../moderation-format";
 
@@ -264,7 +266,7 @@ function groupByStatus(businesses: BusinessReviewRow[]) {
 export default async function Page({ searchParams }: PageProps) {
   const { supabase, canManageReports } = await requireModerationAccess();
   const { data, error } = await supabase
-    .from("businesses")
+    .rpc("get_admin_businesses")
     .select(
       `
       id,
@@ -634,7 +636,9 @@ export default async function Page({ searchParams }: PageProps) {
                                         <textarea
                                           id={`rejection-${business.id}`}
                                           name="rejectionReason"
+                                          required
                                           minLength={10}
+                                          maxLength={1000}
                                           rows={3}
                                           placeholder="Ejemplo: falta información verificable del negocio."
                                           className="mt-2 w-full rounded-xl border border-red-200 bg-white p-3 text-sm text-gray-950 outline-none focus:border-red-400 focus:ring-2 focus:ring-red-100"
@@ -662,6 +666,41 @@ export default async function Page({ searchParams }: PageProps) {
                                           className="w-full rounded-full bg-green-600 px-4 py-2 text-sm font-black text-white transition hover:bg-green-700"
                                         >
                                           Volver a mostrar
+                                        </ConfirmAdminActionButton>
+                                      </form>
+                                    ) : null}
+
+                                    {["approved", "published", "hidden", "suspended"].includes(business.status) ? (
+                                      <form
+                                        action={business.status === "suspended" ? unsuspendBusinessFromAdmin : suspendBusinessFromAdmin}
+                                        className="rounded-2xl border border-orange-200 bg-orange-50 p-3"
+                                      >
+                                        <input type="hidden" name="businessId" value={business.id} />
+                                        <label
+                                          htmlFor={`suspension-${business.id}`}
+                                          className="text-xs font-black uppercase tracking-[0.18em] text-orange-800"
+                                        >
+                                          {business.status === "suspended" ? "Motivo para levantar la suspensión" : "Motivo de suspensión"}
+                                        </label>
+                                        {business.status === "suspended" ? (
+                                          <p className="mt-2 text-sm text-orange-900">El negocio volverá a revisión y no se publicará automáticamente.</p>
+                                        ) : (
+                                          <p className="mt-2 text-sm text-orange-900">El negocio quedará fuera del directorio público.</p>
+                                        )}
+                                        <textarea
+                                          id={`suspension-${business.id}`}
+                                          name="suspensionReason"
+                                          required
+                                          minLength={10}
+                                          maxLength={1000}
+                                          rows={3}
+                                          className="mt-2 w-full rounded-xl border border-orange-200 bg-white p-3 text-sm text-gray-950 outline-none focus:border-orange-400 focus:ring-2 focus:ring-orange-100"
+                                        />
+                                        <ConfirmAdminActionButton
+                                          confirmMessage={business.status === "suspended" ? "¿Levantar la suspensión y devolver el negocio a revisión?" : "¿Suspender este negocio y retirarlo del público?"}
+                                          className="mt-3 w-full rounded-full bg-orange-700 px-4 py-2 text-sm font-black text-white transition hover:bg-orange-800"
+                                        >
+                                          {business.status === "suspended" ? "Levantar suspensión" : "Suspender negocio"}
                                         </ConfirmAdminActionButton>
                                       </form>
                                     ) : null}

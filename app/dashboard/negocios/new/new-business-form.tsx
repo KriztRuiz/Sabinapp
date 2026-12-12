@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 
 import { FieldGuide } from "../_components/field-guide";
 import { createBusinessFromDashboard } from "./actions";
@@ -25,21 +25,15 @@ type CategoryOption = {
 type NewBusinessFormProps = {
   businessTypes: BusinessTypeOption[];
   categories: CategoryOption[];
+  creationRequestId: string;
 };
 
 export function NewBusinessForm({
   businessTypes,
   categories,
+  creationRequestId,
 }: NewBusinessFormProps) {
   const [selectedBusinessTypeId, setSelectedBusinessTypeId] = useState("");
-
-  // UUID estable mientras este formulario permanezca montado.
-  // Se asigna al DOM, evitando diferencias entre SSR e hidratacion.
-  const initializeCreationRequestId = useCallback((input: HTMLInputElement | null) => {
-    if (input && !input.value) {
-      input.value = crypto.randomUUID();
-    }
-  }, []);
 
   const selectedBusinessType = useMemo(
     () =>
@@ -65,7 +59,7 @@ export function NewBusinessForm({
       action={createBusinessFromDashboard}
       className="mt-8 rounded-3xl border border-gray-200 bg-white p-6 shadow-sm"
     >
-      <input type="hidden" name="creationRequestId" ref={initializeCreationRequestId} />
+      <input type="hidden" name="creationRequestId" value={creationRequestId} />
       <div className="grid gap-5">
         <div>
           <label htmlFor="name" className="text-sm font-bold text-gray-800">

@@ -3,9 +3,7 @@ import Link from "next/link";
 import {
   redirect,
 } from "next/navigation";
-import {
-  createClient,
-} from "@/lib/supabase/server";
+import { createCommercialClient as createClient } from "@/lib/profiles/commercial-client";
 import {
   EditAdRequestForm,
   type EditAdContact,
@@ -266,7 +264,7 @@ export default async function EditOwnerAdPage({
     data: businessRaw,
     error: businessError,
   } = await supabase
-    .from("businesses")
+    .rpc("get_my_businesses")
     .select(
       `
       id,

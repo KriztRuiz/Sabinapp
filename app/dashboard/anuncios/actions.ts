@@ -1,8 +1,10 @@
 "use server";
 
+import { localDateTimeToIso } from "@/lib/time/sabinapp-time";
+
 import { randomUUID } from "crypto";
 
-import { createClient } from "@/lib/supabase/server";
+import { createCommercialClient as createClient } from "@/lib/profiles/commercial-client";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
@@ -168,13 +170,13 @@ function parseScheduledDate(value: string) {
       ? `${cleanValue}:00`
       : cleanValue;
 
-  const date = new Date(`${withSeconds}-06:00`);
+  const iso = localDateTimeToIso(withSeconds);
 
-  if (Number.isNaN(date.getTime())) {
+  if (!iso) {
     redirectAdError("La fecha y hora de inicio no son válidas.");
   }
 
-  return date.toISOString();
+  return iso;
 }
 
 
@@ -544,18 +546,16 @@ export async function resubmitOwnerAdRequest(
         ? `${cleanValue}:00`
         : cleanValue;
 
-    const date = new Date(
-      `${withSeconds}-06:00`,
-    );
+    const iso = localDateTimeToIso(withSeconds);
 
-    if (Number.isNaN(date.getTime())) {
+    if (!iso) {
       redirectAdEditError(
         campaignId,
         "La fecha y hora de inicio no son válidas.",
       );
     }
 
-    requestedStartAt = date.toISOString();
+    requestedStartAt = iso;
   }
 
   const targetChoice = getEditRequiredText(
@@ -886,18 +886,16 @@ export async function submitOwnerInterstitialAdRequest(
         ? `${requestedStartValue}:00`
         : requestedStartValue;
 
-    const date = new Date(
-      `${withSeconds}-06:00`,
-    );
+    const iso = localDateTimeToIso(withSeconds);
 
-    if (Number.isNaN(date.getTime())) {
+    if (!iso) {
       return fail(
         "La fecha y hora de inicio no son válidas.",
       );
     }
 
     requestedStartAt =
-      date.toISOString();
+      iso;
   }
 
   let targetKind = "";
@@ -1128,7 +1126,7 @@ export async function resubmitOwnerInterstitialAdRequest(
     data: business,
     error: businessError,
   } = await supabase
-    .from("businesses")
+    .rpc("get_my_businesses")
     .select("id")
     .eq("id", businessId)
     .eq("owner_id", user.id)
@@ -1282,18 +1280,16 @@ export async function resubmitOwnerInterstitialAdRequest(
         ? `${requestedStartValue}:00`
         : requestedStartValue;
 
-    const date = new Date(
-      `${withSeconds}-06:00`,
-    );
+    const iso = localDateTimeToIso(withSeconds);
 
-    if (Number.isNaN(date.getTime())) {
+    if (!iso) {
       return fail(
         "La fecha y hora de inicio no son válidas.",
       );
     }
 
     requestedStartAt =
-      date.toISOString();
+      iso;
   }
 
   let targetKind = "";

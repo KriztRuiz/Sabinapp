@@ -141,11 +141,11 @@ function revalidateBusinessPaths(slug: string | null) {
 }
 
 export async function approveBusinessForReview(formData: FormData) {
-  const { supabase, user } = await requireAdminReviewPermission();
+  const { supabase } = await requireAdminReviewPermission();
   const businessId = getBusinessId(formData);
 
   const { data: business, error: businessError } = await supabase
-    .from("businesses")
+    .rpc("get_admin_businesses")
     .select("id, slug, status, expires_at, is_adult_content")
     .eq("id", businessId)
     .single();
@@ -163,27 +163,7 @@ export async function approveBusinessForReview(formData: FormData) {
   }
 
   const { data: approvedBusiness, error } = await supabase
-    .from("businesses")
-    .update({
-      status: "approved",
-      is_published: false,
-      show_in_search: !business.is_adult_content,
-      show_in_home: !business.is_adult_content,
-      approved_at: new Date().toISOString(),
-      approved_by: user.id,
-      owner_confirmed_authorization: true,
-      rejected_at: null,
-      rejected_by: null,
-      rejection_reason: null,
-      suspended_at: null,
-      suspended_by: null,
-      suspension_reason: null,
-      hidden_at: null,
-      updated_at: new Date().toISOString(),
-    })
-    .eq("id", businessId)
-    .eq("status", "pending_review")
-    .select("id")
+    .rpc("admin_manage_business", { p_business_id: businessId, p_action: "approve" })
     .maybeSingle();
 
   if (error || !approvedBusiness) {
@@ -198,18 +178,18 @@ export async function approveBusinessForReview(formData: FormData) {
 }
 
 export async function rejectBusinessForReview(formData: FormData) {
-  const { supabase, user } = await requireAdminReviewPermission();
+  const { supabase } = await requireAdminReviewPermission();
   const businessId = getBusinessId(formData);
   const rejectionReason = String(formData.get("rejectionReason") ?? "").trim();
 
-  if (rejectionReason.length < 10) {
+  if (rejectionReason.length < 10 || rejectionReason.length > 1000) {
     redirect(
-      "/dashboard/admin/negocios/por-estado?error=El%20motivo%20de%20rechazo%20debe%20tener%20al%20menos%2010%20caracteres",
+      "/dashboard/admin/negocios/por-estado?error=El%20motivo%20de%20rechazo%20debe%20tener%20entre%2010%20y%201000%20caracteres",
     );
   }
 
   const { data: business, error: businessError } = await supabase
-    .from("businesses")
+    .rpc("get_admin_businesses")
     .select("id, slug, status")
     .eq("id", businessId)
     .single();
@@ -229,22 +209,7 @@ export async function rejectBusinessForReview(formData: FormData) {
   }
 
   const { data: rejectedBusiness, error } = await supabase
-    .from("businesses")
-    .update({
-      status: "rejected",
-      is_published: false,
-      rejected_at: new Date().toISOString(),
-      rejected_by: user.id,
-      rejection_reason: rejectionReason,
-      approved_at: null,
-      approved_by: null,
-      published_at: null,
-      hidden_at: null,
-      updated_at: new Date().toISOString(),
-    })
-    .eq("id", businessId)
-    .in("status", rejectableStatuses)
-    .select("id")
+    .rpc("admin_manage_business", { p_business_id: businessId, p_action: "reject", p_reason: rejectionReason })
     .maybeSingle();
 
   if (error || !rejectedBusiness) {
@@ -259,11 +224,11 @@ export async function rejectBusinessForReview(formData: FormData) {
 }
 
 export async function hideBusinessFromPublic(formData: FormData) {
-  const { supabase, user } = await requireAdminReviewPermission();
+  const { supabase } = await requireAdminReviewPermission();
   const businessId = getBusinessId(formData);
 
   const { data: business, error: businessError } = await supabase
-    .from("businesses")
+    .rpc("get_admin_businesses")
     .select("id, slug, status")
     .eq("id", businessId)
     .single();
@@ -281,23 +246,7 @@ export async function hideBusinessFromPublic(formData: FormData) {
   }
 
   const { data: hiddenBusiness, error } = await supabase
-    .from("businesses")
-    .update({
-      status: "hidden",
-      is_published: false,
-      hidden_at: new Date().toISOString(),
-      updated_at: new Date().toISOString(),
-      suspended_at: null,
-      suspended_by: null,
-      suspension_reason: null,
-      rejected_at: null,
-      rejected_by: null,
-      rejection_reason: null,
-      approved_by: user.id,
-    })
-    .eq("id", businessId)
-    .eq("status", "published")
-    .select("id")
+    .rpc("admin_manage_business", { p_business_id: businessId, p_action: "hide" })
     .maybeSingle();
 
   if (error || !hiddenBusiness) {
@@ -312,11 +261,11 @@ export async function hideBusinessFromPublic(formData: FormData) {
 }
 
 export async function publishApprovedBusiness(formData: FormData) {
-  const { supabase, user } = await requireAdminReviewPermission();
+  const { supabase } = await requireAdminReviewPermission();
   const businessId = getBusinessId(formData);
 
   const { data: business, error: businessError } = await supabase
-    .from("businesses")
+    .rpc("get_admin_businesses")
     .select("id, slug, status, approved_at, approved_by, is_adult_content, expires_at")
     .eq("id", businessId)
     .single();
@@ -346,26 +295,7 @@ export async function publishApprovedBusiness(formData: FormData) {
   }
 
   const { data: publishedBusiness, error } = await supabase
-    .from("businesses")
-    .update({
-      status: "published",
-      is_published: true,
-      show_in_search: !business.is_adult_content,
-      show_in_home: !business.is_adult_content,
-      published_at: now,
-      approved_at: business.approved_at ?? now,
-      approved_by: business.approved_by ?? user.id,
-      rejected_at: null,
-      rejected_by: null,
-      rejection_reason: null,
-      suspended_at: null,
-      suspended_by: null,
-      suspension_reason: null,
-      hidden_at: null,
-    })
-    .eq("id", businessId)
-    .eq("status", "approved")
-    .select("id")
+    .rpc("admin_manage_business", { p_business_id: businessId, p_action: "publish" })
     .maybeSingle();
 
   if (error || !publishedBusiness) {
@@ -388,7 +318,7 @@ export async function extendBusinessExpiration(formData: FormData) {
   const days = allowedDays.includes(daysValue) ? daysValue : 30;
 
   const { data: business, error: businessError } = await supabase
-    .from("businesses")
+    .rpc("get_admin_businesses")
     .select("id, slug, starts_at")
     .eq("id", businessId)
     .single();
@@ -399,21 +329,11 @@ export async function extendBusinessExpiration(formData: FormData) {
     );
   }
 
-  const now = new Date();
-  const expiresAt = new Date(now);
-  expiresAt.setDate(expiresAt.getDate() + days);
+  const { data: extendedBusiness, error } = await supabase
+    .rpc("admin_manage_business", { p_business_id: businessId, p_action: "extend", p_days: days })
+    .maybeSingle();
 
-  const { error } = await supabase
-    .from("businesses")
-    .update({
-      starts_at: business.starts_at ?? now.toISOString(),
-      ends_at: expiresAt.toISOString(),
-      expires_at: expiresAt.toISOString(),
-      updated_at: now.toISOString(),
-    })
-    .eq("id", businessId);
-
-  if (error) {
+  if (error || !extendedBusiness) {
     redirect(
       "/dashboard/admin/negocios/por-estado?error=No%20se%20pudo%20extender%20la%20vigencia",
     );
@@ -429,7 +349,7 @@ export async function restoreHiddenBusinessToPublic(formData: FormData) {
   const businessId = getBusinessId(formData);
 
   const { data: business, error: businessError } = await supabase
-    .from("businesses")
+    .rpc("get_admin_businesses")
     .select("id, slug, status, expires_at, is_adult_content")
     .eq("id", businessId)
     .single();
@@ -456,21 +376,8 @@ export async function restoreHiddenBusinessToPublic(formData: FormData) {
     );
   }
 
-  const now = new Date().toISOString();
-
   const { data: restoredBusiness, error } = await supabase
-    .from("businesses")
-    .update({
-      status: "published",
-      is_published: true,
-      show_in_search: !business.is_adult_content,
-      show_in_home: !business.is_adult_content,
-      hidden_at: null,
-      published_at: now,
-    })
-    .eq("id", businessId)
-    .eq("status", "hidden")
-    .select("id")
+    .rpc("admin_manage_business", { p_business_id: businessId, p_action: "restore" })
     .maybeSingle();
 
   if (error || !restoredBusiness) {
@@ -489,7 +396,7 @@ export async function archiveBusinessFromAdmin(formData: FormData) {
   const businessId = getBusinessId(formData);
 
   const { data: business, error: businessError } = await supabase
-    .from("businesses")
+    .rpc("get_admin_businesses")
     .select("id, slug, status, expires_at")
     .eq("id", businessId)
     .single();
@@ -515,27 +422,8 @@ export async function archiveBusinessFromAdmin(formData: FormData) {
     );
   }
 
-  const now = new Date().toISOString();
-
-  const archiveQuery = supabase
-    .from("businesses")
-    .update({
-      status: "archived",
-      is_published: false,
-      show_in_search: false,
-      show_in_home: false,
-      archived_at: now,
-    })
-    .eq("id", businessId);
-
-  const eligibleArchiveQuery = isPublishedExpired
-    ? archiveQuery
-        .eq("status", "published")
-        .lt("expires_at", now)
-    : archiveQuery.in("status", archivableStatuses);
-
-  const { data: archivedBusiness, error } = await eligibleArchiveQuery
-    .select("id")
+  const { data: archivedBusiness, error } = await supabase
+    .rpc("admin_manage_business", { p_business_id: businessId, p_action: "archive" })
     .maybeSingle();
 
   if (error || !archivedBusiness) {
@@ -547,6 +435,45 @@ export async function archiveBusinessFromAdmin(formData: FormData) {
   revalidateBusinessPaths(business.slug);
 
   redirect("/dashboard/admin/negocios/por-estado?message=Negocio%20archivado");
+}
+
+
+async function manageBusinessSuspension(formData: FormData, action: "suspend" | "unsuspend") {
+  const { supabase } = await requireAdminReviewPermission();
+  const businessId = getBusinessId(formData);
+  const reason = String(formData.get("suspensionReason") ?? "").trim();
+  const base = "/dashboard/admin/negocios/por-estado";
+
+  if (reason.length < 10 || reason.length > 1000) {
+    redirect(base + "?error=" + encodeURIComponent("El motivo debe tener entre 10 y 1000 caracteres."));
+  }
+
+  const { data, error } = await supabase
+    .rpc("admin_manage_business", {
+      p_business_id: businessId,
+      p_action: action,
+      p_reason: reason,
+    })
+    .single()
+    .overrideTypes<{ id: string; slug: string; status: string }, { merge: false }>();
+
+  if (error || !data) {
+    redirect(base + "?error=" + encodeURIComponent(action === "suspend" ? "No se pudo suspender el negocio." : "No se pudo levantar la suspensión. Revisa los datos mínimos del negocio."));
+  }
+
+  revalidateBusinessPaths(data.slug);
+  revalidatePath("/dashboard");
+  revalidatePath("/dashboard/negocios");
+  revalidatePath(`/dashboard/negocios/${businessId}/edit`);
+  redirect(base + "?message=" + encodeURIComponent(action === "suspend" ? "Negocio suspendido." : "Suspensión levantada. El negocio requiere una nueva revisión."));
+}
+
+export async function suspendBusinessFromAdmin(formData: FormData) {
+  return manageBusinessSuspension(formData, "suspend");
+}
+
+export async function unsuspendBusinessFromAdmin(formData: FormData) {
+  return manageBusinessSuspension(formData, "unsuspend");
 }
 
 function getChangeEventId(formData: FormData) {
@@ -616,7 +543,7 @@ export async function markAllBusinessChangeEventsSeenForBusiness(
 }
 
 export async function sendBusinessChangeBackToReview(formData: FormData) {
-  const { supabase, user } = await requireAdminReviewPermission();
+  const { supabase } = await requireAdminReviewPermission();
   const changeEventId = getChangeEventId(formData);
 
   const { data: changeEvent, error: changeEventError } = await supabase
@@ -632,7 +559,7 @@ export async function sendBusinessChangeBackToReview(formData: FormData) {
   }
 
   const { data: business, error: businessError } = await supabase
-    .from("businesses")
+    .rpc("get_admin_businesses")
     .select("id, slug, status, is_published")
     .eq("id", changeEvent.business_id)
     .single();
@@ -649,49 +576,13 @@ export async function sendBusinessChangeBackToReview(formData: FormData) {
     );
   }
 
-  const now = new Date().toISOString();
-
   const { data: sentBusinessToReview, error: businessUpdateError } = await supabase
-    .from("businesses")
-    .update({
-      status: "pending_review",
-      is_published: false,
-      show_in_search: false,
-      show_in_home: false,
-      submitted_at: now,
-      published_at: null,
-      hidden_at: now,
-      rejected_at: null,
-      rejected_by: null,
-      rejection_reason: null,
-    })
-    .eq("id", business.id)
-    .eq("status", "published")
-    .eq("is_published", true)
-    .select("id")
+    .rpc("admin_manage_business", { p_business_id: business.id, p_action: "send_to_review" })
     .maybeSingle();
 
   if (businessUpdateError || !sentBusinessToReview) {
     redirect(
       "/dashboard/admin/negocios/cambios?error=No%20se%20pudo%20mandar%20el%20negocio%20a%20revision",
-    );
-  }
-
-  const { error: changeEventsUpdateError } = await supabase
-    .from("business_change_events")
-    .update({
-      review_status: "sent_to_review",
-      resolved_at: now,
-      resolved_by: user.id,
-      admin_note:
-        "El negocio fue retirado del público y enviado nuevamente a revisión.",
-    })
-    .eq("business_id", business.id)
-    .eq("review_status", "unseen");
-
-  if (changeEventsUpdateError) {
-    redirect(
-      "/dashboard/admin/negocios/cambios?error=El%20negocio%20se%20mando%20a%20revision%2C%20pero%20no%20se%20pudieron%20actualizar%20los%20avisos",
     );
   }
 

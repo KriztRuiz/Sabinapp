@@ -66,6 +66,39 @@ export default async function DashboardPage() {
       profile.profile_completed_at,
   );
 
+  const { data: isAdult } = await supabase.rpc("is_current_user_adult");
+
+  if (isAdult !== true) {
+    return (
+      <main className="mx-auto max-w-5xl px-6 py-10">
+        <header className="flex flex-wrap items-start justify-between gap-4 border-b border-gray-200 pb-6">
+          <div>
+            <Link href="/" className="text-sm font-semibold text-orange-700">Volver a Sabinapp</Link>
+            <h1 className="mt-3 text-3xl font-bold text-gray-950">Panel principal</h1>
+            <p className="mt-2 text-gray-600">Consulta tu cuenta y participa en la comunidad de Sabinapp.</p>
+          </div>
+          <form action={logout}><button className="rounded-lg border px-4 py-2 text-sm font-semibold">Cerrar sesión</button></form>
+        </header>
+        <section className="mt-8 rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
+          <h2 className="text-xl font-semibold text-gray-950">Tu cuenta</h2>
+          <p className="mt-3 text-sm text-gray-700">{profile?.full_name || "Sin nombre registrado"}</p>
+          <p className="mt-1 text-sm text-gray-700">{profile?.email ?? user.email}</p>
+          {!isProfileComplete && <p className="mt-3 text-sm text-amber-800">Completa tu perfil para participar.</p>}
+          <Link href="/dashboard/perfil" className="mt-5 inline-flex rounded-lg border px-4 py-2 text-sm font-semibold">Ver o editar perfil</Link>
+        </section>
+        <section className="mt-6 rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
+          <h2 className="text-xl font-semibold text-gray-950">Explora Sabinapp</h2>
+          <p className="mt-2 text-sm text-gray-600">Los servicios comerciales requieren una cuenta adulta con perfil activo.</p>
+          <div className="mt-4 flex flex-wrap gap-3">
+            <Link href="/negocios" className="rounded-lg border px-4 py-2 text-sm font-semibold">Directorio</Link>
+            <Link href="/noticias" className="rounded-lg border px-4 py-2 text-sm font-semibold">Noticias</Link>
+            <Link href="/productos" className="rounded-lg border px-4 py-2 text-sm font-semibold">Productos</Link>
+          </div>
+        </section>
+      </main>
+    );
+  }
+
   const { data: roleRowsRaw } = await supabase
     .from("user_roles")
     .select("roles(key, name)")
@@ -75,7 +108,7 @@ export default async function DashboardPage() {
   const roleRows = (roleRowsRaw ?? []) as unknown as RoleRow[];
 
   const { data: businessesRaw } = await supabase
-    .from("businesses")
+    .rpc("get_my_businesses")
     .select("id, name, slug, status, is_published, expires_at")
     .eq("owner_id", user.id)
     .order("created_at", { ascending: false });
@@ -139,13 +172,13 @@ export default async function DashboardPage() {
 
   if (canReviewBusinesses) {
     const { count: pendingCount } = await supabase
-      .from("businesses")
-      .select("id", { count: "exact", head: true })
+      .rpc("get_admin_businesses", {}, { count: "exact", head: true })
+      .select("id")
       .eq("status", "pending_review");
 
     const { count: approvedCount } = await supabase
-      .from("businesses")
-      .select("id", { count: "exact", head: true })
+      .rpc("get_admin_businesses", {}, { count: "exact", head: true })
+      .select("id")
       .eq("status", "approved")
       .eq("is_published", false);
 
@@ -272,7 +305,7 @@ export default async function DashboardPage() {
           </h2>
 
           <p className="mt-2 max-w-3xl text-sm leading-6 text-yellow-900">
-            Necesitamos tu nombre completo, fecha de nacimiento, sexo y
+            Necesitamos tu nombre completo, fecha de nacimiento y
             aceptación del aviso para reducir cuentas falsas y proteger la
             comunidad de Sabinapp.
           </p>
