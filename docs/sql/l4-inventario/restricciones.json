@@ -1,0 +1,149 @@
+[
+  {
+    "tipo": "c",
+    "tabla": "business_notice_acceptances",
+    "validada": true,
+    "definicion": "CHECK (consumed_at IS NULL AND consumed_business_id IS NULL OR consumed_at IS NOT NULL AND consumed_business_id IS NOT NULL AND consumed_at >= accepted_at)",
+    "restriccion": "business_notice_acceptances_consumption_check"
+  },
+  {
+    "tipo": "p",
+    "tabla": "business_notice_acceptances",
+    "validada": true,
+    "definicion": "PRIMARY KEY (request_id)",
+    "restriccion": "business_notice_acceptances_pkey"
+  },
+  {
+    "tipo": "f",
+    "tabla": "business_notice_acceptances",
+    "validada": true,
+    "definicion": "FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE",
+    "restriccion": "business_notice_acceptances_user_id_fkey"
+  },
+  {
+    "tipo": "f",
+    "tabla": "businesses",
+    "validada": true,
+    "definicion": "FOREIGN KEY (approved_by) REFERENCES auth.users(id) ON DELETE SET NULL",
+    "restriccion": "businesses_approved_by_fkey"
+  },
+  {
+    "tipo": "f",
+    "tabla": "businesses",
+    "validada": true,
+    "definicion": "FOREIGN KEY (business_type_id) REFERENCES business_types(id) ON DELETE RESTRICT",
+    "restriccion": "businesses_business_type_id_fkey"
+  },
+  {
+    "tipo": "f",
+    "tabla": "businesses",
+    "validada": true,
+    "definicion": "FOREIGN KEY (category_id) REFERENCES categories(id) ON DELETE SET NULL",
+    "restriccion": "businesses_category_id_fkey"
+  },
+  {
+    "tipo": "c",
+    "tabla": "businesses",
+    "validada": true,
+    "definicion": "CHECK (starts_at IS NULL OR ends_at IS NULL OR ends_at >= starts_at)",
+    "restriccion": "businesses_dates_order_check"
+  },
+  {
+    "tipo": "c",
+    "tabla": "businesses",
+    "validada": true,
+    "definicion": "CHECK (char_length(name) >= 2 AND char_length(name) <= 120)",
+    "restriccion": "businesses_name_length_check"
+  },
+  {
+    "tipo": "f",
+    "tabla": "businesses",
+    "validada": true,
+    "definicion": "FOREIGN KEY (owner_id) REFERENCES auth.users(id) ON DELETE CASCADE",
+    "restriccion": "businesses_owner_id_fkey"
+  },
+  {
+    "tipo": "p",
+    "tabla": "businesses",
+    "validada": true,
+    "definicion": "PRIMARY KEY (id)",
+    "restriccion": "businesses_pkey"
+  },
+  {
+    "tipo": "f",
+    "tabla": "businesses",
+    "validada": true,
+    "definicion": "FOREIGN KEY (rejected_by) REFERENCES auth.users(id) ON DELETE SET NULL",
+    "restriccion": "businesses_rejected_by_fkey"
+  },
+  {
+    "tipo": "c",
+    "tabla": "businesses",
+    "validada": true,
+    "definicion": "CHECK (char_length(short_description) >= 10 AND char_length(short_description) <= 240)",
+    "restriccion": "businesses_short_description_length_check"
+  },
+  {
+    "tipo": "c",
+    "tabla": "businesses",
+    "validada": true,
+    "definicion": "CHECK (slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$'::text)",
+    "restriccion": "businesses_slug_format_check"
+  },
+  {
+    "tipo": "u",
+    "tabla": "businesses",
+    "validada": true,
+    "definicion": "UNIQUE (slug)",
+    "restriccion": "businesses_slug_key"
+  },
+  {
+    "tipo": "f",
+    "tabla": "businesses",
+    "validada": true,
+    "definicion": "FOREIGN KEY (suspended_by) REFERENCES auth.users(id) ON DELETE SET NULL",
+    "restriccion": "businesses_suspended_by_fkey"
+  },
+  {
+    "tipo": "f",
+    "tabla": "profiles",
+    "validada": true,
+    "definicion": "FOREIGN KEY (id) REFERENCES auth.users(id) ON DELETE CASCADE",
+    "restriccion": "profiles_id_fkey"
+  },
+  {
+    "tipo": "c",
+    "tabla": "profiles",
+    "validada": true,
+    "definicion": "CHECK (phone IS NULL OR phone ~ '^[+]?[0-9]{10,15}$'::text)",
+    "restriccion": "profiles_phone_format_check"
+  },
+  {
+    "tipo": "p",
+    "tabla": "profiles",
+    "validada": true,
+    "definicion": "PRIMARY KEY (id)",
+    "restriccion": "profiles_pkey"
+  },
+  {
+    "tipo": "c",
+    "tabla": "profiles",
+    "validada": true,
+    "definicion": "CHECK (sex IS NULL OR (sex = ANY (ARRAY['male'::text, 'female'::text, 'prefer_not_to_say'::text])))",
+    "restriccion": "profiles_sex_check"
+  },
+  {
+    "tipo": "c",
+    "tabla": "profiles",
+    "validada": true,
+    "definicion": "CHECK (username IS NULL OR username ~ '^[a-z][a-z0-9_]{2,29}$'::text)",
+    "restriccion": "profiles_username_format_check"
+  },
+  {
+    "tipo": "u",
+    "tabla": "profiles",
+    "validada": true,
+    "definicion": "UNIQUE (username)",
+    "restriccion": "profiles_username_key"
+  }
+]

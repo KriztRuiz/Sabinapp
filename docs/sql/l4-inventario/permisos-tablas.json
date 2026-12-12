@@ -1,0 +1,322 @@
+[
+  {
+    "esquema": "public",
+    "tabla": "ad_assets",
+    "propietario": "postgres",
+    "rls_habilitado": true,
+    "rls_forzado": false,
+    "permisos_tabla": "{postgres=arwdDxtm/postgres,anon=r/postgres,authenticated=r/postgres,service_role=arwdDxtm/postgres}",
+    "permisos_columnas": []
+  },
+  {
+    "esquema": "public",
+    "tabla": "ad_campaigns",
+    "propietario": "postgres",
+    "rls_habilitado": true,
+    "rls_forzado": false,
+    "permisos_tabla": "{postgres=arwdDxtm/postgres,anon=arwd/postgres,authenticated=arwd/postgres,service_role=arwdDxtm/postgres}",
+    "permisos_columnas": []
+  },
+  {
+    "esquema": "public",
+    "tabla": "ad_payments",
+    "propietario": "postgres",
+    "rls_habilitado": true,
+    "rls_forzado": false,
+    "permisos_tabla": "{postgres=arwdDxtm/postgres,anon=arwd/postgres,authenticated=arwd/postgres,service_role=arwdDxtm/postgres}",
+    "permisos_columnas": []
+  },
+  {
+    "esquema": "public",
+    "tabla": "ad_settings",
+    "propietario": "postgres",
+    "rls_habilitado": true,
+    "rls_forzado": false,
+    "permisos_tabla": "{postgres=arwdDxtm/postgres,anon=arwd/postgres,authenticated=arwd/postgres,service_role=arwdDxtm/postgres}",
+    "permisos_columnas": []
+  },
+  {
+    "esquema": "public",
+    "tabla": "business_change_events",
+    "propietario": "postgres",
+    "rls_habilitado": true,
+    "rls_forzado": false,
+    "permisos_tabla": "{postgres=arwdDxtm/postgres,anon=arwd/postgres,authenticated=arwd/postgres,service_role=arwdDxtm/postgres}",
+    "permisos_columnas": []
+  },
+  {
+    "esquema": "public",
+    "tabla": "business_hours",
+    "propietario": "postgres",
+    "rls_habilitado": true,
+    "rls_forzado": false,
+    "permisos_tabla": "{postgres=arwdDxtm/postgres,anon=arwd/postgres,authenticated=arwd/postgres,service_role=arwdDxtm/postgres}",
+    "permisos_columnas": []
+  },
+  {
+    "esquema": "public",
+    "tabla": "business_items",
+    "propietario": "postgres",
+    "rls_habilitado": true,
+    "rls_forzado": false,
+    "permisos_tabla": "{postgres=arwdDxtm/postgres,anon=arwd/postgres,authenticated=arwd/postgres,service_role=arwdDxtm/postgres}",
+    "permisos_columnas": []
+  },
+  {
+    "esquema": "public",
+    "tabla": "business_locations",
+    "propietario": "postgres",
+    "rls_habilitado": true,
+    "rls_forzado": false,
+    "permisos_tabla": "{postgres=arwdDxtm/postgres,anon=arwd/postgres,authenticated=arwd/postgres,service_role=arwdDxtm/postgres}",
+    "permisos_columnas": []
+  },
+  {
+    "esquema": "public",
+    "tabla": "business_media",
+    "propietario": "postgres",
+    "rls_habilitado": true,
+    "rls_forzado": false,
+    "permisos_tabla": "{postgres=arwdDxtm/postgres,anon=arwd/postgres,authenticated=arwd/postgres,service_role=arwdDxtm/postgres}",
+    "permisos_columnas": []
+  },
+  {
+    "esquema": "public",
+    "tabla": "business_member_permissions",
+    "propietario": "postgres",
+    "rls_habilitado": true,
+    "rls_forzado": false,
+    "permisos_tabla": "{postgres=arwdDxtm/postgres,anon=arwd/postgres,authenticated=arwd/postgres,service_role=arwdDxtm/postgres}",
+    "permisos_columnas": []
+  },
+  {
+    "esquema": "public",
+    "tabla": "business_members",
+    "propietario": "postgres",
+    "rls_habilitado": true,
+    "rls_forzado": false,
+    "permisos_tabla": "{postgres=arwdDxtm/postgres,anon=arwd/postgres,authenticated=arwd/postgres,service_role=arwdDxtm/postgres}",
+    "permisos_columnas": []
+  },
+  {
+    "esquema": "public",
+    "tabla": "business_notice_acceptances",
+    "propietario": "postgres",
+    "rls_habilitado": true,
+    "rls_forzado": false,
+    "permisos_tabla": "{postgres=arwdDxtm/postgres,service_role=arwdDxtm/postgres}",
+    "permisos_columnas": []
+  },
+  {
+    "esquema": "public",
+    "tabla": "business_review_logs",
+    "propietario": "postgres",
+    "rls_habilitado": true,
+    "rls_forzado": false,
+    "permisos_tabla": "{postgres=arwdDxtm/postgres,anon=arwd/postgres,authenticated=arwd/postgres,service_role=arwdDxtm/postgres}",
+    "permisos_columnas": []
+  },
+  {
+    "esquema": "public",
+    "tabla": "business_settings",
+    "propietario": "postgres",
+    "rls_habilitado": true,
+    "rls_forzado": false,
+    "permisos_tabla": "{postgres=arwdDxtm/postgres,anon=arwd/postgres,authenticated=arwd/postgres,service_role=arwdDxtm/postgres}",
+    "permisos_columnas": []
+  },
+  {
+    "esquema": "public",
+    "tabla": "business_subscriptions",
+    "propietario": "postgres",
+    "rls_habilitado": true,
+    "rls_forzado": false,
+    "permisos_tabla": "{postgres=arwdDxtm/postgres,anon=arwd/postgres,authenticated=arwd/postgres,service_role=arwdDxtm/postgres}",
+    "permisos_columnas": []
+  },
+  {
+    "esquema": "public",
+    "tabla": "business_tags",
+    "propietario": "postgres",
+    "rls_habilitado": true,
+    "rls_forzado": false,
+    "permisos_tabla": "{postgres=arwdDxtm/postgres,anon=arwd/postgres,authenticated=arwd/postgres,service_role=arwdDxtm/postgres}",
+    "permisos_columnas": []
+  },
+  {
+    "esquema": "public",
+    "tabla": "businesses",
+    "propietario": "postgres",
+    "rls_habilitado": true,
+    "rls_forzado": false,
+    "permisos_tabla": "{postgres=arwdDxtm/postgres,anon=awd/postgres,authenticated=arwd/postgres,service_role=arwdDxtm/postgres}",
+    "permisos_columnas": [
+      {
+        "columna": "id",
+        "permisos": "{anon=r/postgres}"
+      },
+      {
+        "columna": "business_type_id",
+        "permisos": "{anon=r/postgres}"
+      },
+      {
+        "columna": "category_id",
+        "permisos": "{anon=r/postgres}"
+      },
+      {
+        "columna": "name",
+        "permisos": "{anon=r/postgres}"
+      },
+      {
+        "columna": "slug",
+        "permisos": "{anon=r/postgres}"
+      },
+      {
+        "columna": "short_description",
+        "permisos": "{anon=r/postgres}"
+      },
+      {
+        "columna": "long_description",
+        "permisos": "{anon=r/postgres}"
+      },
+      {
+        "columna": "status",
+        "permisos": "{anon=r/postgres}"
+      },
+      {
+        "columna": "is_published",
+        "permisos": "{anon=r/postgres}"
+      },
+      {
+        "columna": "is_adult_content",
+        "permisos": "{anon=r/postgres}"
+      },
+      {
+        "columna": "requires_age_verification",
+        "permisos": "{anon=r/postgres}"
+      },
+      {
+        "columna": "show_in_home",
+        "permisos": "{anon=r/postgres}"
+      },
+      {
+        "columna": "show_in_search",
+        "permisos": "{anon=r/postgres}"
+      },
+      {
+        "columna": "show_reviews_publicly",
+        "permisos": "{anon=r/postgres}"
+      },
+      {
+        "columna": "show_metrics_publicly",
+        "permisos": "{anon=r/postgres}"
+      },
+      {
+        "columna": "starts_at",
+        "permisos": "{anon=r/postgres}"
+      },
+      {
+        "columna": "ends_at",
+        "permisos": "{anon=r/postgres}"
+      },
+      {
+        "columna": "expires_at",
+        "permisos": "{anon=r/postgres}"
+      },
+      {
+        "columna": "published_at",
+        "permisos": "{anon=r/postgres}"
+      }
+    ]
+  },
+  {
+    "esquema": "public",
+    "tabla": "contact_clicks",
+    "propietario": "postgres",
+    "rls_habilitado": true,
+    "rls_forzado": false,
+    "permisos_tabla": "{postgres=arwdDxtm/postgres,anon=rwd/postgres,authenticated=rwd/postgres,service_role=arwdDxtm/postgres}",
+    "permisos_columnas": []
+  },
+  {
+    "esquema": "public",
+    "tabla": "contact_methods",
+    "propietario": "postgres",
+    "rls_habilitado": true,
+    "rls_forzado": false,
+    "permisos_tabla": "{postgres=arwdDxtm/postgres,anon=arwd/postgres,authenticated=arwd/postgres,service_role=arwdDxtm/postgres}",
+    "permisos_columnas": []
+  },
+  {
+    "esquema": "public",
+    "tabla": "coupon_redemptions",
+    "propietario": "postgres",
+    "rls_habilitado": true,
+    "rls_forzado": false,
+    "permisos_tabla": "{postgres=arwdDxtm/postgres,anon=rwd/postgres,authenticated=rwd/postgres,service_role=arwdDxtm/postgres}",
+    "permisos_columnas": []
+  },
+  {
+    "esquema": "public",
+    "tabla": "coupons",
+    "propietario": "postgres",
+    "rls_habilitado": true,
+    "rls_forzado": false,
+    "permisos_tabla": "{postgres=arwdDxtm/postgres,anon=arwd/postgres,authenticated=arwd/postgres,service_role=arwdDxtm/postgres}",
+    "permisos_columnas": []
+  },
+  {
+    "esquema": "public",
+    "tabla": "local_news",
+    "propietario": "postgres",
+    "rls_habilitado": true,
+    "rls_forzado": false,
+    "permisos_tabla": "{postgres=arwdDxtm/postgres,anon=arwd/postgres,authenticated=arwd/postgres,service_role=arwdDxtm/postgres}",
+    "permisos_columnas": []
+  },
+  {
+    "esquema": "public",
+    "tabla": "page_views",
+    "propietario": "postgres",
+    "rls_habilitado": true,
+    "rls_forzado": false,
+    "permisos_tabla": "{postgres=arwdDxtm/postgres,anon=rwd/postgres,authenticated=rwd/postgres,service_role=arwdDxtm/postgres}",
+    "permisos_columnas": []
+  },
+  {
+    "esquema": "public",
+    "tabla": "profiles",
+    "propietario": "postgres",
+    "rls_habilitado": true,
+    "rls_forzado": false,
+    "permisos_tabla": "{postgres=arwdDxtm/postgres,anon=awd/postgres,authenticated=arwd/postgres,service_role=arwdDxtm/postgres}",
+    "permisos_columnas": []
+  },
+  {
+    "esquema": "public",
+    "tabla": "reports",
+    "propietario": "postgres",
+    "rls_habilitado": true,
+    "rls_forzado": false,
+    "permisos_tabla": "{postgres=arwdDxtm/postgres,anon=wd/postgres,authenticated=arwd/postgres,service_role=arwdDxtm/postgres}",
+    "permisos_columnas": []
+  },
+  {
+    "esquema": "public",
+    "tabla": "user_roles",
+    "propietario": "postgres",
+    "rls_habilitado": true,
+    "rls_forzado": false,
+    "permisos_tabla": "{postgres=arwdDxtm/postgres,authenticated=arw/postgres,service_role=arwdDxtm/postgres}",
+    "permisos_columnas": []
+  },
+  {
+    "esquema": "storage",
+    "tabla": "objects",
+    "propietario": "supabase_storage_admin",
+    "rls_habilitado": true,
+    "rls_forzado": false,
+    "permisos_tabla": "{supabase_storage_admin=a*r*w*d*D*x*t*m*/supabase_storage_admin,service_role=arwdDxtm/supabase_storage_admin,authenticated=arwd/supabase_storage_admin,anon=arwd/supabase_storage_admin,postgres=a*r*w*d*D*x*t*m*/supabase_storage_admin}",
+    "permisos_columnas": []
+  }
+]
