@@ -50,7 +50,6 @@ function getStars(rating: number | null) {
 
 export function BusinessReviewsSection({ data }: Props) {
   const reviews = data.reviews ?? [];
-  const currentUserId = data.reviewForm?.userId ?? null;
   const averageRating = getAverageRating(reviews);
 
   return (
@@ -118,7 +117,7 @@ export function BusinessReviewsSection({ data }: Props) {
             {reviews.length > 0 ? (
               reviews.map((review) => {
                 const isOwnReview =
-                  Boolean(currentUserId) && review.userId === currentUserId;
+                  review.isMine;
 
                 return (
                   <article

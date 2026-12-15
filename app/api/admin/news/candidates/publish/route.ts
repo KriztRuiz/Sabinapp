@@ -9,6 +9,7 @@ export const dynamic = "force-dynamic";
 
 type PublishCandidateRequestBody = {
   candidateId?: unknown;
+  classification?: unknown;
 };
 
 async function readRequestBody(request: Request): Promise<PublishCandidateRequestBody> {
@@ -92,6 +93,10 @@ export async function POST(request: Request) {
 
   const body = await readRequestBody(request);
   const candidateId = readCandidateId(body.candidateId);
+  const classification = body.classification;
+  if (classification !== "general" && classification !== "sensitive") {
+    return NextResponse.json({ ok: false, message: "Selecciona una clasificación publicable." }, { status: 400 });
+  }
 
   if (!candidateId) {
     return NextResponse.json(
@@ -114,6 +119,7 @@ export async function POST(request: Request) {
     const result = await publishNewsCandidate({
       supabase,
       candidateId,
+      classification,
     });
 
     return NextResponse.json({

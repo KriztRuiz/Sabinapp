@@ -1,7 +1,7 @@
 import { FixedAdBanner } from "@/components/ads/fixed-ad-banner";
 import { InterstitialAdPreview } from "./interstitial-preview";
 import { createClient } from "@/lib/supabase/server";
-import { getPublicStorageUrl } from "@/lib/storage/public-storage-url";
+import { resolveAdAssetUrls } from "@/lib/ads/asset-urls";
 import {
   getPublicAds,
   type PublicAdPlacement,
@@ -99,6 +99,21 @@ export default async function AdsTestPage() {
   const previewCampaignTargets =
     (previewCampaignsRaw ?? []) as PreviewCampaignRow[];
 
+  const previewAssetUrls = await resolveAdAssetUrls(
+    previewAssets.map((asset) => ({
+      bucket: asset.storage_bucket,
+      path: asset.storage_path,
+      legacyUrl: asset.url,
+    })),
+  );
+
+  const previewUrlById = new Map(
+    previewAssets.map((asset, index) => [
+      asset.id,
+      previewAssetUrls[index],
+    ]),
+  );
+
   const previewCampaigns: PublicAdCampaign[] =
     interstitialPreviewSpecs.flatMap(
       (spec): PublicAdCampaign[] => {
@@ -131,11 +146,7 @@ export default async function AdsTestPage() {
 
         const assets: PublicAdAsset[] =
           matching.flatMap((asset) => {
-            const url = getPublicStorageUrl({
-              bucket: asset.storage_bucket,
-              path: asset.storage_path,
-              legacyUrl: asset.url,
-            });
+            const url = previewUrlById.get(asset.id);
 
             if (!url) {
               return [];

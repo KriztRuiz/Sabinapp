@@ -64,40 +64,7 @@ type NewsCommentReportRow = {
 export default async function Page({ searchParams }: PageProps) {
   const { supabase, canManageReports } = await requireModerationAccess();
   if (!canManageReports) redirect("/dashboard/admin/negocios");
-  const newsCommentReportsResult = await supabase
-    .from("reports")
-    .select(
-      `
-      id,
-      status,
-      target_type,
-      reason,
-      title,
-      description,
-      news_comment_id,
-      reporter_id,
-      reported_user_id,
-      created_at,
-      reviewed_at,
-      admin_notes,
-      news_comment:news_comments (
-        id,
-        news_id,
-        comment,
-        status,
-        hidden_reason,
-        created_at,
-        updated_at,
-        news:local_news (
-          id,
-          title
-        )
-      )
-    `,
-    )
-    .eq("target_type", "news_comment")
-    .order("created_at", { ascending: false })
-    .limit(50);
+  const newsCommentReportsResult = await supabase.rpc("get_admin_community_reports", { p_target_type: "news_comment" });
 
   const newsCommentReportsRaw = newsCommentReportsResult.data ?? [];
   const newsCommentReportsError = newsCommentReportsResult.error;
@@ -317,6 +284,7 @@ export default async function Page({ searchParams }: PageProps) {
                             <input
                               type="hidden"
                               name="adminNotes"
+                              maxLength={1000}
                               value="Reporte revisado sin ocultar el comentario."
                             />
                             <button
@@ -336,6 +304,7 @@ export default async function Page({ searchParams }: PageProps) {
                             <input
                               type="hidden"
                               name="adminNotes"
+                              maxLength={1000}
                               value="Reporte rechazado por administración."
                             />
                             <button
@@ -355,6 +324,7 @@ export default async function Page({ searchParams }: PageProps) {
                             <input
                               type="hidden"
                               name="adminNotes"
+                              maxLength={1000}
                               value="Reporte cerrado por administración."
                             />
                             <button
@@ -378,11 +348,6 @@ export default async function Page({ searchParams }: PageProps) {
                           name="reportId"
                           value={report.id}
                         />
-                        <input
-                          type="hidden"
-                          name="newsCommentId"
-                          value={report.news_comment_id}
-                        />
 
                         <label className="block">
                           <span className="text-sm font-black text-red-900">
@@ -391,6 +356,7 @@ export default async function Page({ searchParams }: PageProps) {
 
                           <textarea
                             name="hiddenReason"
+                            maxLength={1000}
                             rows={3}
                             minLength={10}
                             required

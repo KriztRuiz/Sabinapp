@@ -21,6 +21,7 @@ export type NewsCandidate = {
   confidenceScore: number;
   dedupeKey: string;
   aiNotes: string;
+  aiContentClassification: "unclassified" | "general" | "sensitive" | "restricted";
   sources: NewsCandidateSource[];
 };
 
@@ -258,6 +259,10 @@ function isRecentPublishedCandidate(candidate: NewsCandidate) {
   return ageMs >= -FUTURE_NEWS_TOLERANCE_MS && ageMs <= MAX_NEWS_AGE_MS;
 }
 
+function readEditorialClassification(value: unknown): NewsCandidate["aiContentClassification"] {
+  return value === "general" || value === "sensitive" || value === "restricted" ? value : "unclassified";
+}
+
 function normalizeCandidates(parsed: unknown): NewsCandidate[] {
   if (!isRecord(parsed) || !Array.isArray(parsed.candidates)) {
     return [];
@@ -297,6 +302,7 @@ function normalizeCandidates(parsed: unknown): NewsCandidate[] {
         ),
         dedupeKey: readString(candidate.dedupeKey || candidate.dedupe_key),
         aiNotes: readString(candidate.aiNotes || candidate.ai_notes),
+        aiContentClassification: readEditorialClassification(candidate.aiContentClassification),
         sources,
       };
     })
@@ -320,6 +326,7 @@ Buscar y analizar noticias relacionadas con Sabinas Hidalgo o noticias regionale
 
 Reglas:
 - No inventes noticias.
+- Sugiere una clasificacion editorial: general para noticias informativas normales (incluidos delitos, accidentes y otros temas legitimos); sensitive si una advertencia resulta util por el tratamiento perturbador; restricted para material explicito inapropiado. No clasifiques solo por palabras o tema. Si hay dudas, usa unclassified. La decision final es humana.
 - No uses rumores sin fuente.
 - No publiques temas generales sin impacto local.
 - Si la noticia habla de Sabinas, Coahuila, San Juan de Sabinas, Nueva Rosita, Múzquiz, Región Carbonífera o Monclova, no la incluyas salvo que mencione explícitamente Sabinas Hidalgo, Nuevo León.
@@ -359,6 +366,7 @@ Responde únicamente JSON válido con esta forma:
       "confidenceScore": 0.0,
       "dedupeKey": "clave-estable-de-deduplicacion",
       "aiNotes": "Notas internas breves.",
+      "aiContentClassification": "general",
       "sources": [
         {
           "sourceName": "Nombre de fuente",

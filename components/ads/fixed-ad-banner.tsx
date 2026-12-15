@@ -1,5 +1,6 @@
 /* eslint-disable @next/next/no-img-element */
 "use client";
+import { getSafeTargetUrl } from "@/lib/ads/safe-target-url";
 
 import type { PublicAdCampaign } from "@/lib/ads/public-ads";
 import { sendAdEvent } from "@/lib/ads/ad-events-client";
@@ -113,7 +114,7 @@ export function FixedAdBanner({
   }
 
   const activeCampaign = campaign;
-  const targetUrl = activeCampaign.targetUrl;
+  const targetUrl = getSafeTargetUrl(activeCampaign.targetUrl);
   const targetLabel = activeCampaign.targetLabel || "Ver promocion";
   const shouldOpenInNewTab = targetUrl ? isExternalUrl(targetUrl) : false;
 

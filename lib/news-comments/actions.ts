@@ -50,48 +50,9 @@ export async function submitNewsComment(newsId: string, formData: FormData) {
     );
   }
 
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("id, status")
-    .eq("id", user.id)
-    .eq("status", "active")
-    .maybeSingle();
-
-  if (!profile) {
-    redirect(
-      buildNewsCommentRedirect(
-        newsId,
-        "commentError",
-        "Tu cuenta no puede comentar noticias en este momento.",
-      ),
-    );
-  }
-
-  const now = new Date().toISOString();
-
-  const { data: news } = await supabase
-    .from("local_news")
-    .select("id")
-    .eq("id", newsId)
-    .eq("is_active", true)
-    .or(`expires_at.is.null,expires_at.gte.${now}`)
-    .maybeSingle();
-
-  if (!news) {
-    redirect(
-      buildNewsCommentRedirect(
-        newsId,
-        "commentError",
-        "Esta noticia no está disponible para comentarios.",
-      ),
-    );
-  }
-
-  const { error } = await supabase.from("news_comments").insert({
-    news_id: newsId,
-    user_id: user.id,
-    comment,
-    status: "published",
+  const { error } = await supabase.rpc("create_my_news_comment", {
+    p_news_id: newsId,
+    p_comment: comment,
   });
 
   if (error) {
@@ -99,7 +60,11 @@ export async function submitNewsComment(newsId: string, formData: FormData) {
       error.code === "P0001" &&
       error.message.includes("Espera 30 segundos")
         ? "Espera 30 segundos antes de publicar otro comentario."
-        : "No pudimos guardar tu comentario. Intenta de nuevo.";
+        : error.code === "22023"
+          ? "Revisa tu comentario y evita compartir datos personales o enlaces."
+          : error.code === "42501"
+            ? "No tienes permiso para comentar o la noticia ya no está disponible."
+            : "No pudimos guardar tu comentario. Intenta de nuevo.";
 
     redirect(
       buildNewsCommentRedirect(

@@ -10,7 +10,6 @@ type Props = {
 };
 
 export function BusinessReviewReportForm({ data, review }: Props) {
-  const currentUserId = data.reviewForm?.userId ?? null;
   const isAuthenticated = data.reviewForm?.isAuthenticated ?? false;
   const reportReview = reportBusinessReview.bind(
     null,
@@ -19,7 +18,7 @@ export function BusinessReviewReportForm({ data, review }: Props) {
     review.id,
   );
 
-  if (currentUserId && currentUserId === review.userId) {
+  if (review.isMine) {
     return null;
   }
 

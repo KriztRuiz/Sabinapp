@@ -1,5 +1,6 @@
 "use client";
 
+import { getSafeTargetUrl } from "@/lib/ads/safe-target-url";
 import {
   useEffect,
   useRef,
@@ -28,26 +29,6 @@ type Props = {
 const REQUIRED_SECONDS = 10;
 const IMAGE_INTERVAL_MS = 2500;
 
-function getSafeTargetUrl(
-  value: string | null,
-) {
-  const url = value?.trim() ?? "";
-
-  if (
-    /^(https?:\/\/|tel:|mailto:)/i.test(url)
-  ) {
-    return url;
-  }
-
-  if (
-    url.startsWith("/") &&
-    !url.startsWith("//")
-  ) {
-    return url;
-  }
-
-  return null;
-}
 
 export function InterstitialAdModal({
   campaign,

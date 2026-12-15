@@ -1,3 +1,4 @@
+import { ActivityHistory, activityLabel } from "@/components/activity-history";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
@@ -64,6 +65,11 @@ export default async function DashboardProfilePage({ searchParams }: PageProps) 
 
   const profile = data as ProfileRow | null;
   const profileComplete = isProfileComplete(profile);
+  const reportsResult = profileComplete && profile?.status === "active"
+    ? await supabase.rpc("get_my_community_reports")
+    : null;
+  const myReports = (reportsResult?.data ?? []) as { id: string; target_type: string; status: string; description: string | null; created_at: string }[];
+
 
   return (
     <main className="mx-auto max-w-3xl px-6 py-10">
@@ -332,6 +338,17 @@ export default async function DashboardProfilePage({ searchParams }: PageProps) 
         )}
       </section>
 
+      {reportsResult && <ActivityHistory
+        title="Mis reportes comunitarios"
+        description="Consulta el estado de tus reportes. Los datos de otros usuarios y las notas administrativas son privados."
+        error={Boolean(reportsResult.error)}
+        entries={myReports.slice(0, 50).map((report) => ({
+          id: report.id,
+          heading: (report.target_type === "review" ? "Reseña" : report.target_type === "news_comment" ? "Comentario" : "Reporte") + " · " + activityLabel(report.status),
+          note: report.description,
+          createdAt: report.created_at,
+        }))}
+      />}
     </main>
   );
 }

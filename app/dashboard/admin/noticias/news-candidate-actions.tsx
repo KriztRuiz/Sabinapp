@@ -6,6 +6,7 @@ import { useState } from "react";
 type Props = {
   candidateId: string;
   title: string;
+  aiClassification: string;
 };
 
 type ApiResponse = {
@@ -33,8 +34,9 @@ function buildAdminNewsUrl(type: "message" | "error", message: string) {
   return `/dashboard/admin/noticias?${params.toString()}`;
 }
 
-export function NewsCandidateActions({ candidateId, title }: Props) {
+export function NewsCandidateActions({ candidateId, title, aiClassification }: Props) {
   const router = useRouter();
+  const [classification, setClassification] = useState<"general" | "sensitive" | "restricted">("general");
 
   const [pendingAction, setPendingAction] = useState<
     "publish" | "reject" | null
@@ -45,6 +47,7 @@ export function NewsCandidateActions({ candidateId, title }: Props) {
   }
 
   async function publishCandidate() {
+    if (classification === "restricted") return;
     const confirmed = window.confirm(
       `¿Publicar este candidato como noticia local?\n\n${title}`,
     );
@@ -63,6 +66,7 @@ export function NewsCandidateActions({ candidateId, title }: Props) {
         },
         body: JSON.stringify({
           candidateId,
+          classification,
         }),
       });
 
@@ -142,11 +146,20 @@ export function NewsCandidateActions({ candidateId, title }: Props) {
   const isBusy = Boolean(pendingAction);
 
   return (
-    <div className="flex flex-col gap-2 sm:flex-row">
+    <div className="flex flex-col gap-2">
+      <p className="text-xs text-gray-600">Sugerencia de IA: {aiClassification === "general" ? "Publicación normal" : aiClassification === "sensitive" ? "Con advertencia" : aiClassification === "restricted" ? "Revisar: posible contenido no publicable" : "Sin sugerencia"}. La decisión final es tuya.</p>
+      <label className="text-sm font-semibold">Clasificación editorial
+        <select value={classification} disabled={isBusy} onChange={(event) => { const value = event.target.value; if (value === "general" || value === "sensitive" || value === "restricted") setClassification(value); }} className="mt-1 block w-full rounded-lg border border-gray-300 bg-white p-2 text-sm text-gray-900">
+          <option value="general">Publicación normal</option>
+          <option value="sensitive">Publicación con advertencia</option>
+          <option value="restricted">Contenido no publicable</option>
+        </select>
+      </label>
+      <div className="flex flex-col gap-2 sm:flex-row">
       <button
         type="button"
         onClick={publishCandidate}
-        disabled={isBusy}
+        disabled={isBusy || classification === "restricted"}
         className="rounded-lg bg-green-700 px-4 py-2 text-sm font-bold text-white transition hover:bg-green-800 disabled:cursor-not-allowed disabled:opacity-60"
       >
         {pendingAction === "publish" ? "Publicando..." : "Publicar"}
@@ -160,6 +173,7 @@ export function NewsCandidateActions({ candidateId, title }: Props) {
       >
         {pendingAction === "reject" ? "Rechazando..." : "Rechazar"}
       </button>
+      </div>
     </div>
   );
 }

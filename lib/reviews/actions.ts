@@ -5,9 +5,6 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { requireCompleteProfile } from "@/lib/profiles/require-complete-profile";
 
-const REVIEW_WAIT_HOURS = 8;
-const REVIEW_WAIT_MS = REVIEW_WAIT_HOURS * 60 * 60 * 1000;
-
 function buildReviewRedirect(
   slug: string,
   type: "reviewMessage" | "reviewError",
@@ -42,46 +39,6 @@ function normalizeId(value: FormDataEntryValue | null) {
   const id = String(value ?? "").trim();
 
   return id.length > 0 ? id : null;
-}
-
-function getWaitMessage(updatedAt: string) {
-  const nextAllowedAt = new Date(updatedAt).getTime() + REVIEW_WAIT_MS;
-  const remainingMs = nextAllowedAt - Date.now();
-
-  if (remainingMs <= 0) {
-    return null;
-  }
-
-  const totalMinutes = Math.ceil(remainingMs / 60000);
-  const hours = Math.floor(totalMinutes / 60);
-  const minutes = totalMinutes % 60;
-
-  if (hours > 0 && minutes > 0) {
-    return `Podrás volver a comentar o modificar tu reseña en ${hours} h ${minutes} min.`;
-  }
-
-  if (hours > 0) {
-    return `Podrás volver a comentar o modificar tu reseña en ${hours} h.`;
-  }
-
-  return `Podrás volver a comentar o modificar tu reseña en ${minutes} min.`;
-}
-
-async function getLatestOwnReview(
-  supabase: Awaited<ReturnType<typeof createClient>>,
-  businessId: string,
-  userId: string,
-) {
-  const { data } = await supabase
-    .from("reviews")
-    .select("id, updated_at")
-    .eq("business_id", businessId)
-    .eq("user_id", userId)
-    .order("updated_at", { ascending: false })
-    .limit(1)
-    .maybeSingle();
-
-  return data;
 }
 
 export async function submitBusinessReview(
@@ -143,124 +100,32 @@ export async function submitBusinessReview(
     );
   }
 
-  const now = new Date().toISOString();
-
-  const { data: business } = await supabase
-    .from("businesses")
-    .select("id")
-    .eq("id", businessId)
-    .eq("slug", slug)
-    .eq("status", "published")
-    .eq("is_published", true)
-    .eq("is_adult_content", false)
-    .eq("show_reviews_publicly", true)
-    .or(`expires_at.is.null,expires_at.gte.${now}`)
-    .maybeSingle();
-
-  if (!business) {
-    redirect(
-      buildReviewRedirect(
-        slug,
-        "reviewError",
-        "Este negocio no está disponible para reseñas en este momento.",
-      ),
-    );
-  }
-
-  if (reviewId) {
-    const { data: existingReview } = await supabase
-      .from("reviews")
-      .select("id, updated_at")
-      .eq("id", reviewId)
-      .eq("business_id", businessId)
-      .eq("user_id", user.id)
-      .eq("status", "published")
-      .maybeSingle();
-
-    if (!existingReview) {
-      redirect(
-        buildReviewRedirect(
-          slug,
-          "reviewError",
-          "No encontramos esa reseña para modificar.",
-        ),
-      );
-    }
-
-    const waitMessage = getWaitMessage(existingReview.updated_at);
-
-    if (waitMessage) {
-      redirect(buildReviewRedirect(slug, "reviewError", waitMessage));
-    }
-
-    const { error } = await supabase
-      .from("reviews")
-      .update({
-        rating,
-        comment,
-        updated_at: now,
-      })
-      .eq("id", reviewId)
-      .eq("business_id", businessId)
-      .eq("user_id", user.id);
-
-    if (error) {
-      redirect(
-        buildReviewRedirect(
-          slug,
-          "reviewError",
-          "No pudimos modificar tu reseña. Intenta de nuevo.",
-        ),
-      );
-    }
-
-    revalidatePath(`/negocio/${slug}`);
-
-    redirect(
-      buildReviewRedirect(
-        slug,
-        "reviewMessage",
-        "Tu reseña se modificó correctamente.",
-      ),
-    );
-  }
-
-  const latestReview = await getLatestOwnReview(supabase, businessId, user.id);
-
-  if (latestReview) {
-    const waitMessage = getWaitMessage(latestReview.updated_at);
-
-    if (waitMessage) {
-      redirect(buildReviewRedirect(slug, "reviewError", waitMessage));
-    }
-  }
-
-  const { error } = await supabase.from("reviews").insert({
-    business_id: businessId,
-    user_id: user.id,
-    rating,
-    comment,
-    status: "published",
-    updated_at: now,
+  const { error } = await supabase.rpc("save_my_business_review", {
+    p_business_id: businessId,
+    p_business_slug: slug,
+    p_review_id: reviewId,
+    p_rating: rating,
+    p_comment: comment,
   });
 
   if (error) {
-    redirect(
-      buildReviewRedirect(
-        slug,
-        "reviewError",
-        "No pudimos guardar tu reseña. Intenta de nuevo.",
-      ),
-    );
+    const wait = error.code === "P0001" ? /^Debes esperar (\d+) minutos/.exec(error.message) : null;
+    const message = wait
+      ? `Debes esperar ${wait[1]} minutos antes de publicar o modificar otra reseña.`
+      : error.code === "22023"
+        ? "Revisa el contenido de tu reseña y evita compartir datos personales o enlaces."
+        : error.code === "42501"
+          ? "No tienes permiso para realizar esta operación o la reseña ya no está disponible."
+          : "No pudimos guardar tu reseña. Intenta de nuevo.";
+    redirect(buildReviewRedirect(slug, "reviewError", message));
   }
 
   revalidatePath(`/negocio/${slug}`);
-
   redirect(
     buildReviewRedirect(
       slug,
       "reviewMessage",
-      "Tu reseña se guardó correctamente.",
+      reviewId ? "Tu reseña se modificó correctamente." : "Tu reseña se guardó correctamente.",
     ),
   );
 }

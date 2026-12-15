@@ -26,17 +26,13 @@ type PageProps = {
   }>;
 };
 
-type PublicProfileLabel = {
-  id: string;
-  display_name: string;
-};
-
 type NewsCommentRow = {
   id: string;
   comment: string;
-  status: string;
+  news_id: string;
   created_at: string;
-  user_id: string;
+  author_name: string;
+  is_mine: boolean | null;
 };
 
 type LocalNewsRow = {
@@ -45,13 +41,10 @@ type LocalNewsRow = {
   summary: string;
   source_name: string;
   source_url: string;
+  content_classification: "general" | "sensitive";
   published_at: string;
   news_comments: NewsCommentRow[] | null;
 };
-
-function buildProfileNameMap(labels: PublicProfileLabel[]) {
-  return new Map(labels.map((label) => [label.id, label.display_name]));
-}
 
 function formatDate(value: string) {
   return new Intl.DateTimeFormat("es-MX", {
@@ -132,21 +125,17 @@ function getCommentNotice(
 
 type PublicNewsCardProps = {
   item: LocalNewsRow;
-  profileNameMap: Map<string, string>;
   commentNotice: ReturnType<typeof getCommentNotice>;
-  currentUserId: string | null;
   isAuthenticated: boolean;
 };
 
 function PublicNewsCard({
   item,
-  profileNameMap,
   commentNotice,
-  currentUserId,
   isAuthenticated,
 }: PublicNewsCardProps) {
   const comments = (item.news_comments ?? [])
-    .filter((comment) => comment.status === "published")
+    .slice()
     .sort(
       (a, b) =>
         new Date(b.created_at).getTime() - new Date(a.created_at).getTime(),
@@ -174,6 +163,7 @@ function PublicNewsCard({
           </div>
 
           <h2 className="mt-3 text-2xl font-black">{item.title}</h2>
+          {item.content_classification === "sensitive" ? <p className="mt-2 rounded-lg bg-amber-50 p-2 text-sm font-semibold text-amber-900">Aviso: esta noticia contiene información que podría resultar sensible.</p> : null}
 
           <p className="mt-2 text-sm font-semibold text-gray-500">
             {formatDate(item.published_at)}
@@ -244,7 +234,7 @@ function PublicNewsCard({
                   >
                     <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
                       <p className="font-bold text-gray-950">
-                        {profileNameMap.get(comment.user_id) ?? "Usuario local"}
+                        {comment.author_name || "Usuario local"}
                       </p>
 
                       <p className="text-sm text-gray-500">
@@ -259,8 +249,7 @@ function PublicNewsCard({
                     <NewsCommentReportForm
                       newsId={item.id}
                       commentId={comment.id}
-                      commentUserId={comment.user_id}
-                      currentUserId={currentUserId}
+                      isMine={comment.is_mine === true}
                       isAuthenticated={isAuthenticated}
                     />
                   </div>
@@ -305,53 +294,29 @@ export default async function LocalNewsPage({ searchParams }: PageProps) {
       summary,
       source_name,
       source_url,
-      published_at,
-      news_comments (
-        id,
-        comment,
-        status,
-        created_at,
-        user_id
-      )
+      content_classification,
+      published_at
     `,
     )
+    .in("content_classification", ["general", "sensitive"])
     .eq("is_active", true)
     .or(`expires_at.is.null,expires_at.gte.${now}`)
     .order("published_at", { ascending: false })
     .limit(20);
 
-  const news = (data ?? []) as unknown as LocalNewsRow[];
-  const commentUserIds = Array.from(
-    new Set(
-      news.flatMap((item) =>
-        (item.news_comments ?? []).map((comment) => comment.user_id),
-      ),
-    ),
-  );
-
-  let profileLabels: PublicProfileLabel[] = [];
-
-  if (commentUserIds.length > 0) {
-    const { data: profileLabelsData } = await supabase.rpc(
-      "get_public_profile_labels",
-      {
-        profile_ids: commentUserIds,
-      },
-    );
-
-    profileLabels = (profileLabelsData ?? []) as PublicProfileLabel[];
+  const newsRows = (data ?? []) as Omit<LocalNewsRow, "news_comments">[];
+  const { data: commentRows, error: commentsError } = newsRows.length
+    ? await supabase.rpc("get_public_news_comments", { p_news_ids: newsRows.map((item) => item.id) })
+    : { data: [], error: null };
+  if (commentsError) console.error("Public news comments unavailable", commentsError.code);
+  const commentsByNews = new Map<string, NewsCommentRow[]>();
+  for (const comment of (commentRows ?? []) as NewsCommentRow[]) {
+    const group = commentsByNews.get(comment.news_id) ?? [];
+    group.push(comment);
+    commentsByNews.set(comment.news_id, group);
   }
-
-  const profileNameMap = buildProfileNameMap(profileLabels);
-
-  const publishedCommentsCount = news.reduce(
-    (total, item) =>
-      total +
-      (item.news_comments ?? []).filter(
-        (comment) => comment.status === "published",
-      ).length,
-    0,
-  );
+  const news: LocalNewsRow[] = newsRows.map((item) => ({ ...item, news_comments: commentsByNews.get(item.id) ?? [] }));
+  const publishedCommentsCount = news.reduce((total, item) => total + (item.news_comments?.length ?? 0), 0);
 
   const sourceCount = new Set(news.map((item) => item.source_name)).size;
   const latestPublishedAt = news[0]?.published_at ?? null;
@@ -374,7 +339,6 @@ export default async function LocalNewsPage({ searchParams }: PageProps) {
     archiveIndex + 1 < archiveNews.length ? archiveIndex + 1 : null;
 
   const commentNotice = getCommentNotice(searchParamsValue);
-  const currentUserId = user?.id ?? null;
   const isAuthenticated = Boolean(user);
 
   return (
@@ -499,10 +463,8 @@ export default async function LocalNewsPage({ searchParams }: PageProps) {
                   <PublicNewsCard
                     key={item.id}
                     item={item}
-                    profileNameMap={profileNameMap}
-                    commentNotice={commentNotice}
-                    currentUserId={currentUserId}
-                    isAuthenticated={isAuthenticated}
+                                        commentNotice={commentNotice}
+                                        isAuthenticated={isAuthenticated}
                   />
                 ))}
                 </div>
@@ -562,10 +524,8 @@ export default async function LocalNewsPage({ searchParams }: PageProps) {
                 <div className="mt-5 grid gap-5">
 <PublicNewsCard
                   item={selectedArchiveNews}
-                  profileNameMap={profileNameMap}
-                  commentNotice={commentNotice}
-                  currentUserId={currentUserId}
-                  isAuthenticated={isAuthenticated}
+                                    commentNotice={commentNotice}
+                                    isAuthenticated={isAuthenticated}
                 />
                 </div>
               </section>

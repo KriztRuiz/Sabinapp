@@ -33,3 +33,26 @@ export async function resolveAdAssetUrls(sources: AssetSource[]) {
       : getPublicStorageUrl(source),
   );
 }
+
+// SABINAPP L4.6.7I.3E.4.7H.9
+// La entrega publica solo admite almacenamiento privado.
+export async function resolvePublicAdAssetUrls(
+  sources: AssetSource[],
+): Promise<Array<string | null>> {
+  const privateSources: AssetSource[] = sources.map(
+    ({ bucket, path }) =>
+      bucket === "ad-assets" && path?.trim()
+        ? {
+            bucket: "ad-assets",
+            path,
+            legacyUrl: null,
+          }
+        : {
+            bucket: null,
+            path: null,
+            legacyUrl: null,
+          },
+  );
+
+  return resolveAdAssetUrls(privateSources);
+}

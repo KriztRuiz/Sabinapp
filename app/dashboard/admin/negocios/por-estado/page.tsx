@@ -1,3 +1,4 @@
+import { ActivityHistory, activityLabel } from "@/components/activity-history";
 import { requireModerationAccess } from "../moderation-access";
 import { ModerationPage, type PageProps } from "../moderation-page";
 import Link from "next/link";
@@ -316,6 +317,9 @@ export default async function Page({ searchParams }: PageProps) {
     "suspended",
     "draft",
   ];
+
+  const history = await supabase.rpc("get_admin_business_review_logs", { p_limit: 50, p_offset: 0 });
+  const historyRows = (history.data ?? []) as { id: string; action: string; business_name: string; actor_name: string; notes: string | null; created_at: string }[];
 
   return (
     <ModerationPage section="por-estado" reports={Boolean(canManageReports)} {...await searchParams}>
@@ -794,6 +798,12 @@ export default async function Page({ searchParams }: PageProps) {
                   </div>
                 </section>
               ) : null}
+      <ActivityHistory
+        title="Historial administrativo de negocios"
+        description="Últimas 50 acciones de moderación."
+        error={Boolean(history.error)}
+        entries={historyRows.map((row) => ({ id: row.id, heading: activityLabel(row.action) + " · " + row.business_name, detail: row.actor_name, note: row.notes, createdAt: row.created_at }))}
+      />
     </ModerationPage>
   );
 }

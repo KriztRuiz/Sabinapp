@@ -1,4 +1,5 @@
-import { resolveAdAssetUrls } from "@/lib/ads/asset-urls";
+import { getSafeTargetUrl } from "@/lib/ads/safe-target-url";
+import { resolvePublicAdAssetUrls } from "@/lib/ads/asset-urls";
 import { createClient } from "@/lib/supabase/server";
 
 export type PublicAdCampaignType = "fixed_banner" | "interstitial";
@@ -77,10 +78,9 @@ function toNumber(value: number | string) {
 async function groupPublicAds(rows: PublicAdRpcRow[]) {
   const campaigns = new Map<string, PublicAdCampaign>();
 
-  const assetUrls = await resolveAdAssetUrls(rows.map((row) => ({
+  const assetUrls = await resolvePublicAdAssetUrls(rows.map((row) => ({
     bucket: row.asset_storage_bucket,
     path: row.asset_storage_path,
-    legacyUrl: row.asset_url,
   })));
 
   for (const [index, row] of rows.entries()) {
@@ -112,7 +112,7 @@ async function groupPublicAds(rows: PublicAdRpcRow[]) {
       title: row.title,
       description: row.description,
       targetLabel: row.target_label ?? "Ver promocion",
-      targetUrl: row.target_url,
+      targetUrl: getSafeTargetUrl(row.target_url),
       advertiserBusinessId: row.advertiser_business_id,
       priority: row.priority,
       probabilityWeight: toNumber(row.probability_weight),

@@ -29,6 +29,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 export async function publishNewsCandidate(input: {
   supabase: SupabaseClient;
   candidateId: string;
+  classification: "general" | "sensitive";
 }): Promise<PublishCandidateResult> {
   const candidateId = input.candidateId.trim();
 
@@ -41,6 +42,7 @@ export async function publishNewsCandidate(input: {
     "publish_news_candidate_atomic",
     {
       p_candidate_id: candidateId,
+      p_content_classification: input.classification,
     },
   );
 

@@ -33,6 +33,7 @@ type LocalNewsRow = {
   summary: string;
   source_name: string;
   source_url: string;
+  content_classification: "general" | "sensitive";
   published_at: string;
 };
 
@@ -109,7 +110,8 @@ async function getLatestNews(supabase: SupabaseServerClient) {
 
   const { data, error } = await supabase
     .from("local_news")
-    .select("id, title, summary, source_name, source_url, published_at")
+    .select("id, title, summary, source_name, source_url, published_at, content_classification")
+    .in("content_classification", ["general", "sensitive"])
     .eq("is_active", true)
     .or(`expires_at.is.null,expires_at.gte.${now}`)
     .order("published_at", { ascending: false })
@@ -196,6 +198,7 @@ async function getPortalStats(
     supabase
       .from("local_news")
       .select("id", { count: "exact", head: true })
+      .in("content_classification", ["general", "sensitive"])
       .eq("is_active", true)
       .or(`expires_at.is.null,expires_at.gte.${now}`),
   ]);
@@ -645,6 +648,7 @@ export default async function Home() {
                 </p>
 
                 <h3 className="mt-3 text-xl font-black">{news.title}</h3>
+                  {news.content_classification === "sensitive" ? <p className="mt-2 rounded-lg bg-amber-50 p-2 text-xs font-semibold text-amber-900">Aviso: contenido sensible.</p> : null}
 
                 <p className="mt-3 text-sm leading-6 text-gray-600">
                   {news.summary}

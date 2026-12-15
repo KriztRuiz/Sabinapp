@@ -59,14 +59,13 @@ export type PublicLandingReview = {
   comment: string | null;
   createdAt: string;
   updatedAt: string;
-  userId: string;
+  isMine: boolean;
   authorName: string;
 };
 
 export type PublicLandingReviewForm = {
   isAuthenticated: boolean;
   isEnabled: boolean;
-  userId: string | null;
 };
 
 export type PublicLandingReviewNotice = {

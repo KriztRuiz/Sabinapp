@@ -1,3 +1,4 @@
+import { ActivityHistory, activityLabel } from "@/components/activity-history";
 import { getPublicStorageUrl } from "@/lib/storage/public-storage-url";
 // app/dashboard/negocios/[businessId]/edit/page.tsx
 
@@ -373,6 +374,9 @@ export default async function EditBusinessPage({
   const canPausePublishedBusiness =
     business.status === "published" && business.is_published;
 
+  const history = await supabase.rpc("get_my_business_review_logs", { p_business_id: business.id, p_limit: 50, p_offset: 0 });
+  const historyRows = (history.data ?? []) as { id: string; action: string; message: string | null; created_at: string }[];
+
   return (
     <main className="mx-auto max-w-4xl px-6 py-10">
       <header className="border-b border-gray-200 pb-6">
@@ -560,6 +564,12 @@ export default async function EditBusinessPage({
           categories={categories}
         />
       </section>
+      <ActivityHistory
+        title="Historial de revisión del negocio"
+        description="Últimas 50 acciones registradas."
+        error={Boolean(history.error)}
+        entries={historyRows.map((row) => ({ id: row.id, heading: activityLabel(row.action), note: row.message, createdAt: row.created_at }))}
+      />
     </main>
   );
 }

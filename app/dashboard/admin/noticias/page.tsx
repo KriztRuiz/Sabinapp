@@ -31,6 +31,8 @@ type NewsCandidateRow = {
   local_relevance: string | null;
   relevance_score: number | string | null;
   confidence_score: number | string | null;
+  ai_content_classification: string;
+  content_classification: string;
   status: string;
   rejection_reason: string | null;
   published_news_id: string | null;
@@ -200,6 +202,8 @@ export default async function AdminNewsPage({ searchParams }: PageProps) {
       local_relevance,
       relevance_score,
       confidence_score,
+      ai_content_classification,
+      content_classification,
       status,
       rejection_reason,
       published_news_id,
@@ -519,6 +523,7 @@ export default async function AdminNewsPage({ searchParams }: PageProps) {
                         <NewsCandidateActions
                           candidateId={candidate.id}
                           title={candidate.title}
+                          aiClassification={candidate.ai_content_classification}
                         />
                       ) : null}
                     </div>

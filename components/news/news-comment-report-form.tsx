@@ -4,21 +4,19 @@ import { reportNewsComment } from "@/lib/reports/actions";
 type Props = {
   newsId: string;
   commentId: string;
-  commentUserId: string;
-  currentUserId: string | null;
+  isMine: boolean;
   isAuthenticated: boolean;
 };
 
 export function NewsCommentReportForm({
   newsId,
   commentId,
-  commentUserId,
-  currentUserId,
+  isMine,
   isAuthenticated,
 }: Props) {
   const reportComment = reportNewsComment.bind(null, newsId, commentId);
 
-  if (currentUserId && currentUserId === commentUserId) {
+  if (isMine) {
     return null;
   }
 

@@ -30,9 +30,14 @@ type PageProps = {
   }>;
 };
 
-type PublicProfileLabel = {
+type PublicReviewRow = {
   id: string;
-  display_name: string;
+  rating: number | null;
+  comment: string | null;
+  created_at: string;
+  updated_at: string;
+  author_name: string;
+  is_mine: boolean | null;
 };
 
 type BusinessQueryRow = {
@@ -123,22 +128,7 @@ type BusinessQueryRow = {
         } | null;
       }[]
     | null;
-  reviews:
-    | {
-        id: string;
-        rating: number | null;
-        comment: string | null;
-        status: string;
-        created_at: string;
-        updated_at: string;
-        user_id: string;
-      }[]
-    | null;
 };
-
-function buildProfileNameMap(labels: PublicProfileLabel[]) {
-  return new Map(labels.map((label) => [label.id, label.display_name]));
-}
 
 function normalizeContactHref(contact: {
   type: string;
@@ -178,8 +168,7 @@ function mapBusinessToLandingData(
   row: BusinessQueryRow,
   options?: {
     isAuthenticated?: boolean;
-    userId?: string | null;
-    profileNames?: Map<string, string>;
+    reviews?: PublicReviewRow[];
     reviewNotice?: PublicLandingData["reviewNotice"];
   },
 ): PublicLandingData {
@@ -275,8 +264,7 @@ function mapBusinessToLandingData(
     .map((businessTag) => businessTag.tags?.name)
     .filter((tag): tag is string => Boolean(tag));
 
-  const reviews: PublicLandingReview[] = (row.reviews ?? [])
-    .filter((review) => review.status === "published")
+  const reviews: PublicLandingReview[] = (options?.reviews ?? [])
     .sort(
       (a, b) =>
         new Date(b.created_at).getTime() - new Date(a.created_at).getTime(),
@@ -287,8 +275,8 @@ function mapBusinessToLandingData(
       comment: review.comment,
       createdAt: review.created_at,
       updatedAt: review.updated_at,
-      userId: review.user_id,
-      authorName: options?.profileNames?.get(review.user_id) ?? "Usuario local",
+      isMine: review.is_mine === true,
+      authorName: review.author_name || "Usuario local",
     }));
 
   return {
@@ -310,7 +298,6 @@ function mapBusinessToLandingData(
     reviewForm: {
       isAuthenticated: options?.isAuthenticated ?? false,
       isEnabled: row.show_reviews_publicly,
-      userId: options?.userId ?? null,
     },
     reviewNotice: options?.reviewNotice,
   };
@@ -450,15 +437,6 @@ export default async function PublicBusinessPage({ params, searchParams }: PageP
         tags (
           name
         )
-      ),
-      reviews (
-        id,
-        rating,
-        comment,
-        status,
-        created_at,
-        updated_at,
-        user_id
       )
     `,
     )
@@ -482,27 +460,14 @@ export default async function PublicBusinessPage({ params, searchParams }: PageP
     includeInterstitial: publicInterstitialEnabled,
   });
 
-  const reviewUserIds = Array.from(
-    new Set((businessRow.reviews ?? []).map((review) => review.user_id)),
-  );
-
-  let profileLabels: PublicProfileLabel[] = [];
-
-  if (reviewUserIds.length > 0) {
-    const { data: profileLabelsData } = await supabase.rpc(
-      "get_public_profile_labels",
-      {
-        profile_ids: reviewUserIds,
-      },
-    );
-
-    profileLabels = (profileLabelsData ?? []) as PublicProfileLabel[];
-  }
+  const { data: reviewRows, error: reviewError } = businessRow.show_reviews_publicly
+    ? await supabase.rpc("get_public_business_reviews", { p_business_id: businessRow.id })
+    : { data: [], error: null };
+  if (reviewError) console.error("Public reviews unavailable", reviewError.code);
 
   const landingData = mapBusinessToLandingData(businessRow, {
     isAuthenticated: Boolean(user),
-    userId: user?.id ?? null,
-    profileNames: buildProfileNameMap(profileLabels),
+    reviews: (reviewRows ?? []) as PublicReviewRow[],
     reviewNotice,
   });
 

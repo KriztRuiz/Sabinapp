@@ -59,32 +59,6 @@ function getReportId(formData: FormData) {
   return reportId;
 }
 
-function getReviewId(formData: FormData) {
-  const reviewId = String(formData.get("reviewId") ?? "").trim();
-
-  if (!reviewId) {
-    throw new Error("No se recibió la reseña.");
-  }
-
-  return reviewId;
-}
-
-function getNewsCommentId(formData: FormData) {
-  const commentId = String(formData.get("newsCommentId") ?? "").trim();
-
-  if (!commentId) {
-    throw new Error("No se recibió el comentario.");
-  }
-
-  return commentId;
-}
-
-function getBusinessSlugFromForm(formData: FormData) {
-  const slug = String(formData.get("businessSlug") ?? "").trim();
-
-  return slug.length > 0 ? slug : null;
-}
-
 function getAdminNotes(formData: FormData) {
   return String(formData.get("adminNotes") ?? "").trim();
 }
@@ -620,334 +594,69 @@ export async function markAllBusinessChangeEventsSeen() {
 }
 
 
-export async function markReviewReportInReview(formData: FormData) {
-  const { supabase, user } = await requireAdminReportsPermission();
-  const reportId = getReportId(formData);
-  const now = new Date().toISOString();
+type CommunityModerationAction = "mark_in_review" | "resolve" | "reject" | "close" | "hide_content";
 
-  const { error } = await supabase
-    .from("reports")
-    .update({
-      status: "in_review",
-      reviewed_by: user.id,
-      reviewed_at: now,
-      updated_at: now,
-    })
-    .eq("id", reportId)
-    .eq("target_type", "review");
-
-  if (error) {
-    redirectAdminReportsError("resenas", "No se pudo marcar el reporte en revisión.");
+async function manageCommunityReport(formData: FormData, target: "review" | "news_comment", action: CommunityModerationAction, successMessage: string) {
+  const { supabase } = await requireAdminReportsPermission();
+  const section = target === "review" ? "resenas" : "comentarios";
+  const notes = action === "hide_content" ? getHiddenReason(formData) : action === "mark_in_review" ? "" : getAdminNotes(formData);
+  if (notes.length > 1000 || (action === "hide_content" && notes.length < 10)) {
+    redirectAdminReportsError(section, "El motivo de ocultamiento debe tener entre 10 y 1000 caracteres; las notas no pueden superar 1000.");
   }
+  const { data, error } = await supabase.rpc("admin_manage_community_report", {
+    p_report_id: getReportId(formData),
+    p_target_type: target,
+    p_action: action,
+    p_notes: notes || null,
+  });
+  if (error || !data) {
+    redirectAdminReportsError(section, error?.code === "22023" ? "El reporte ya no est\u00e1 disponible para esta acci\u00f3n o los datos no son v\u00e1lidos." : "No se pudo realizar la operaci\u00f3n. Intenta de nuevo.");
+  }
+  if (target === "review") {
+    revalidateReviewReportPaths(null);
+    if (action === "hide_content") revalidatePath("/negocio/[slug]", "page");
+  } else {
+    revalidateNewsCommentReportPaths();
+  }
+  redirectAdminReportsMessage(section, successMessage);
+}
 
-  revalidateReviewReportPaths(null);
-  redirectAdminReportsMessage("resenas", "Reporte marcado en revisión.");
+export async function markReviewReportInReview(formData: FormData) {
+  await manageCommunityReport(formData, "review", "mark_in_review", "Reporte marcado en revisi\u00f3n.");
 }
 
 export async function resolveReviewReport(formData: FormData) {
-  const { supabase, user } = await requireAdminReportsPermission();
-  const reportId = getReportId(formData);
-  const adminNotes = getAdminNotes(formData);
-  const now = new Date().toISOString();
-
-  const { error } = await supabase
-    .from("reports")
-    .update({
-      status: "resolved",
-      reviewed_by: user.id,
-      reviewed_at: now,
-      admin_notes: adminNotes || null,
-      updated_at: now,
-    })
-    .eq("id", reportId)
-    .eq("target_type", "review");
-
-  if (error) {
-    redirectAdminReportsError("resenas", "No se pudo resolver el reporte.");
-  }
-
-  revalidateReviewReportPaths(null);
-  redirectAdminReportsMessage("resenas", "Reporte resuelto.");
+  await manageCommunityReport(formData, "review", "resolve", "Reporte resuelto.");
 }
 
 export async function rejectReviewReport(formData: FormData) {
-  const { supabase, user } = await requireAdminReportsPermission();
-  const reportId = getReportId(formData);
-  const adminNotes = getAdminNotes(formData);
-  const now = new Date().toISOString();
-
-  const { error } = await supabase
-    .from("reports")
-    .update({
-      status: "rejected",
-      reviewed_by: user.id,
-      reviewed_at: now,
-      admin_notes: adminNotes || null,
-      updated_at: now,
-    })
-    .eq("id", reportId)
-    .eq("target_type", "review");
-
-  if (error) {
-    redirectAdminReportsError("resenas", "No se pudo rechazar el reporte.");
-  }
-
-  revalidateReviewReportPaths(null);
-  redirectAdminReportsMessage("resenas", "Reporte rechazado.");
+  await manageCommunityReport(formData, "review", "reject", "Reporte rechazado.");
 }
 
 export async function closeReviewReport(formData: FormData) {
-  const { supabase, user } = await requireAdminReportsPermission();
-  const reportId = getReportId(formData);
-  const adminNotes = getAdminNotes(formData);
-  const now = new Date().toISOString();
-
-  const { error } = await supabase
-    .from("reports")
-    .update({
-      status: "closed",
-      reviewed_by: user.id,
-      reviewed_at: now,
-      admin_notes: adminNotes || null,
-      updated_at: now,
-    })
-    .eq("id", reportId)
-    .eq("target_type", "review");
-
-  if (error) {
-    redirectAdminReportsError("resenas", "No se pudo cerrar el reporte.");
-  }
-
-  revalidateReviewReportPaths(null);
-  redirectAdminReportsMessage("resenas", "Reporte cerrado.");
+  await manageCommunityReport(formData, "review", "close", "Reporte cerrado.");
 }
 
 export async function hideReportedReview(formData: FormData) {
-  const { supabase, user } = await requireAdminReportsPermission();
-  const reportId = getReportId(formData);
-  const reviewId = getReviewId(formData);
-  const businessSlug = getBusinessSlugFromForm(formData);
-  const hiddenReason = getHiddenReason(formData);
-
-  if (hiddenReason.length < 10) {
-    redirectAdminReportsError("resenas",
-      "El motivo para ocultar la reseña debe tener al menos 10 caracteres.",
-    );
-  }
-
-  const { data: report } = await supabase
-    .from("reports")
-    .select("id, review_id, target_type")
-    .eq("id", reportId)
-    .eq("review_id", reviewId)
-    .eq("target_type", "review")
-    .maybeSingle();
-
-  if (!report) {
-    redirectAdminReportsError("resenas", "No encontramos el reporte de reseña.");
-  }
-
-  const now = new Date().toISOString();
-
-  const { error: reviewError } = await supabase
-    .from("reviews")
-    .update({
-      status: "hidden",
-      hidden_reason: hiddenReason,
-      moderated_by: user.id,
-      moderated_at: now,
-      updated_at: now,
-    })
-    .eq("id", reviewId);
-
-  if (reviewError) {
-    redirectAdminReportsError("resenas", "No se pudo ocultar la reseña.");
-  }
-
-  const { error: reportError } = await supabase
-    .from("reports")
-    .update({
-      status: "resolved",
-      reviewed_by: user.id,
-      reviewed_at: now,
-      admin_notes: hiddenReason,
-      updated_at: now,
-    })
-    .eq("id", reportId)
-    .eq("target_type", "review");
-
-  if (reportError) {
-    redirectAdminReportsError("resenas",
-      "La reseña se ocultó, pero no se pudo cerrar el reporte.",
-    );
-  }
-
-  revalidateReviewReportPaths(businessSlug);
-  redirectAdminReportsMessage("resenas", "Reseña ocultada y reporte resuelto.");
+  await manageCommunityReport(formData, "review", "hide_content", "Contenido ocultado y reporte resuelto.");
 }
 
-
 export async function markNewsCommentReportInReview(formData: FormData) {
-  const { supabase, user } = await requireAdminReportsPermission();
-  const reportId = getReportId(formData);
-  const now = new Date().toISOString();
-
-  const { error } = await supabase
-    .from("reports")
-    .update({
-      status: "in_review",
-      reviewed_by: user.id,
-      reviewed_at: now,
-      updated_at: now,
-    })
-    .eq("id", reportId)
-    .eq("target_type", "news_comment");
-
-  if (error) {
-    redirectAdminReportsError("comentarios", "No se pudo marcar el reporte en revisión.");
-  }
-
-  revalidateNewsCommentReportPaths();
-  redirectAdminReportsMessage("comentarios", "Reporte de comentario marcado en revisión.");
+  await manageCommunityReport(formData, "news_comment", "mark_in_review", "Reporte marcado en revisi\u00f3n.");
 }
 
 export async function resolveNewsCommentReport(formData: FormData) {
-  const { supabase, user } = await requireAdminReportsPermission();
-  const reportId = getReportId(formData);
-  const adminNotes = getAdminNotes(formData);
-  const now = new Date().toISOString();
-
-  const { error } = await supabase
-    .from("reports")
-    .update({
-      status: "resolved",
-      reviewed_by: user.id,
-      reviewed_at: now,
-      admin_notes: adminNotes || null,
-      updated_at: now,
-    })
-    .eq("id", reportId)
-    .eq("target_type", "news_comment");
-
-  if (error) {
-    redirectAdminReportsError("comentarios", "No se pudo resolver el reporte.");
-  }
-
-  revalidateNewsCommentReportPaths();
-  redirectAdminReportsMessage("comentarios", "Reporte de comentario resuelto.");
+  await manageCommunityReport(formData, "news_comment", "resolve", "Reporte resuelto.");
 }
 
 export async function rejectNewsCommentReport(formData: FormData) {
-  const { supabase, user } = await requireAdminReportsPermission();
-  const reportId = getReportId(formData);
-  const adminNotes = getAdminNotes(formData);
-  const now = new Date().toISOString();
-
-  const { error } = await supabase
-    .from("reports")
-    .update({
-      status: "rejected",
-      reviewed_by: user.id,
-      reviewed_at: now,
-      admin_notes: adminNotes || null,
-      updated_at: now,
-    })
-    .eq("id", reportId)
-    .eq("target_type", "news_comment");
-
-  if (error) {
-    redirectAdminReportsError("comentarios", "No se pudo rechazar el reporte.");
-  }
-
-  revalidateNewsCommentReportPaths();
-  redirectAdminReportsMessage("comentarios", "Reporte de comentario rechazado.");
+  await manageCommunityReport(formData, "news_comment", "reject", "Reporte rechazado.");
 }
 
 export async function closeNewsCommentReport(formData: FormData) {
-  const { supabase, user } = await requireAdminReportsPermission();
-  const reportId = getReportId(formData);
-  const adminNotes = getAdminNotes(formData);
-  const now = new Date().toISOString();
-
-  const { error } = await supabase
-    .from("reports")
-    .update({
-      status: "closed",
-      reviewed_by: user.id,
-      reviewed_at: now,
-      admin_notes: adminNotes || null,
-      updated_at: now,
-    })
-    .eq("id", reportId)
-    .eq("target_type", "news_comment");
-
-  if (error) {
-    redirectAdminReportsError("comentarios", "No se pudo cerrar el reporte.");
-  }
-
-  revalidateNewsCommentReportPaths();
-  redirectAdminReportsMessage("comentarios", "Reporte de comentario cerrado.");
+  await manageCommunityReport(formData, "news_comment", "close", "Reporte cerrado.");
 }
 
 export async function hideReportedNewsComment(formData: FormData) {
-  const { supabase, user } = await requireAdminReportsPermission();
-  const reportId = getReportId(formData);
-  const newsCommentId = getNewsCommentId(formData);
-  const hiddenReason = getHiddenReason(formData);
-
-  if (hiddenReason.length < 10) {
-    redirectAdminReportsError("comentarios",
-      "El motivo para ocultar el comentario debe tener al menos 10 caracteres.",
-    );
-  }
-
-  const { data: report } = await supabase
-    .from("reports")
-    .select("id, news_comment_id, target_type")
-    .eq("id", reportId)
-    .eq("news_comment_id", newsCommentId)
-    .eq("target_type", "news_comment")
-    .maybeSingle();
-
-  if (!report) {
-    redirectAdminReportsError("comentarios", "No encontramos el reporte de comentario.");
-  }
-
-  const now = new Date().toISOString();
-
-  const { error: commentError } = await supabase
-    .from("news_comments")
-    .update({
-      status: "hidden",
-      hidden_reason: hiddenReason,
-      moderated_by: user.id,
-      moderated_at: now,
-      updated_at: now,
-    })
-    .eq("id", newsCommentId);
-
-  if (commentError) {
-    redirectAdminReportsError("comentarios", "No se pudo ocultar el comentario.");
-  }
-
-  const { error: reportError } = await supabase
-    .from("reports")
-    .update({
-      status: "resolved",
-      reviewed_by: user.id,
-      reviewed_at: now,
-      admin_notes: hiddenReason,
-      updated_at: now,
-    })
-    .eq("id", reportId)
-    .eq("target_type", "news_comment");
-
-  if (reportError) {
-    redirectAdminReportsError("comentarios",
-      "El comentario se ocultó, pero no se pudo cerrar el reporte.",
-    );
-  }
-
-  revalidateNewsCommentReportPaths();
-  redirectAdminReportsMessage("comentarios", "Comentario ocultado y reporte resuelto.");
+  await manageCommunityReport(formData, "news_comment", "hide_content", "Contenido ocultado y reporte resuelto.");
 }
