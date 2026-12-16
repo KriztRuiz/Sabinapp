@@ -1,5 +1,5 @@
 import { withItemPrices } from "@/lib/landing/item-prices";
-import { getPublicStorageUrl } from "@/lib/storage/public-storage-url";
+import { withBusinessPhotoUrls, withBusinessItemImageUrls } from "@/lib/storage/business-media-urls";
 // app/negocio/[slug]/page.tsx
 
 import { PublicBusinessLanding } from "@/components/landing/public-business-landing";
@@ -194,11 +194,7 @@ function mapBusinessToLandingData(
     .filter((photo) => photo.is_active !== false)
     .sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0))
     .flatMap((photo) => {
-      const src = getPublicStorageUrl({
-        bucket: photo.storage_bucket,
-        path: photo.storage_path,
-        legacyUrl: photo.url,
-      });
+      const src = photo.url;
 
       if (!src) {
         return [];
@@ -253,11 +249,7 @@ function mapBusinessToLandingData(
       currency: item.currency,
       showPrice: item.show_price,
       isFeatured: item.is_featured,
-      imageUrl: getPublicStorageUrl({
-        bucket: item.image_storage_bucket,
-        path: item.image_storage_path,
-        legacyUrl: item.image_url,
-      }),
+      imageUrl: item.image_url,
       imageAlt: item.image_alt,
     }));
 
@@ -454,6 +446,10 @@ export default async function PublicBusinessPage({ params, searchParams }: PageP
 
   const businessRow = data as unknown as BusinessQueryRow;
   businessRow.business_items = await withItemPrices(supabase, businessRow.business_items ?? []);
+  [businessRow.business_media, businessRow.business_items] = await Promise.all([
+    withBusinessPhotoUrls(supabase, businessRow.business_media ?? [], "public"),
+    withBusinessItemImageUrls(supabase, businessRow.business_items ?? [], "public"),
+  ]);
 
   const adsResult = await getPublicAds({
     placement: "business_profile",

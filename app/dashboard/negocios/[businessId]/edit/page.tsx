@@ -1,6 +1,6 @@
 import { withItemPrices } from "@/lib/landing/item-prices";
 import { ActivityHistory, activityLabel } from "@/components/activity-history";
-import { getPublicStorageUrl } from "@/lib/storage/public-storage-url";
+import { withBusinessPhotoUrls, withBusinessItemImageUrls } from "@/lib/storage/business-media-urls";
 // app/dashboard/negocios/[businessId]/edit/page.tsx
 
 import {
@@ -285,6 +285,10 @@ export default async function EditBusinessPage({
   }
 
   businessRow.business_items = await withItemPrices(supabase, businessRow.business_items ?? [], "private");
+  [businessRow.business_media, businessRow.business_items] = await Promise.all([
+    withBusinessPhotoUrls(supabase, businessRow.business_media ?? [], "private"),
+    withBusinessItemImageUrls(supabase, businessRow.business_items ?? [], "private"),
+  ]);
 
   const business = {
     id: businessRow.id,
@@ -310,22 +314,13 @@ export default async function EditBusinessPage({
       .sort((a, b) => a.sort_order - b.sort_order)
       .map((media) => ({
         ...media,
-        url:
-          getPublicStorageUrl({
-            bucket: media.storage_bucket,
-            path: media.storage_path,
-            legacyUrl: media.url,
-          }) ?? "",
+        url: media.url ?? "",
       })),
     items: (businessRow.business_items ?? [])
       .sort((a, b) => a.sort_order - b.sort_order)
       .map((item) => ({
         ...item,
-        image_url: getPublicStorageUrl({
-          bucket: item.image_storage_bucket,
-          path: item.image_storage_path,
-          legacyUrl: item.image_url,
-        }),
+        image_url: item.image_url,
       })),
     contacts: (businessRow.contact_methods ?? []).sort(
       (a, b) => a.sort_order - b.sort_order,

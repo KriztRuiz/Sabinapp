@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { FixedAdBanner } from "@/components/ads/fixed-ad-banner";
 import { PublicInterstitial } from "@/components/ads/public-interstitial";
 import { createClient } from "@/lib/supabase/server";
-import { getPublicStorageUrl } from "@/lib/storage/public-storage-url";
+import { withBusinessItemImageUrls } from "@/lib/storage/business-media-urls";
 import { getPublicAds } from "@/lib/ads/public-ads";
 import { textMatchesSearch } from "@/lib/search/local-search";
 import Link from "next/link";
@@ -200,16 +200,7 @@ export default async function PublicProductsPage({ searchParams }: PageProps) {
     .range(0, 999);
 
   const pricedItems = await withItemPrices(supabase, (data ?? []) as unknown as Omit<ProductRow, "price">[]);
-  const allItems = pricedItems.map(
-    (item) => ({
-      ...item,
-      image_url: getPublicStorageUrl({
-        bucket: item.image_storage_bucket,
-        path: item.image_storage_path,
-        legacyUrl: item.image_url,
-      }),
-    }),
-  );
+  const allItems = await withBusinessItemImageUrls(supabase, pricedItems);
 
   const itemTypeOptions = getUniqueOptions(
     allItems.map((item) => ({
