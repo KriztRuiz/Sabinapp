@@ -87,6 +87,8 @@ type BusinessRow = {
 
 type MetricRow = {
   campaign_id: string;
+  total_impressions: number | string;
+  total_clicks: number | string;
 };
 
 function formatDate(value: string | null) {
@@ -164,16 +166,6 @@ function getStatusClasses(status: string) {
   };
 
   return classes[status] ?? "bg-gray-100 text-gray-700";
-}
-
-function countByCampaign(rows: MetricRow[]) {
-  const map = new Map<string, number>();
-
-  for (const row of rows) {
-    map.set(row.campaign_id, (map.get(row.campaign_id) ?? 0) + 1);
-  }
-
-  return map;
 }
 
 function calculateCtr(clicks: number, impressions: number) {
@@ -254,8 +246,7 @@ export default async function AdminAdsPage({
   const campaignIds = campaigns.map((campaign) => campaign.id);
 
   let assets: AdAssetRow[] = [];
-  let impressions: MetricRow[] = [];
-  let clicks: MetricRow[] = [];
+  let metrics: MetricRow[] = [];
   let payments: AdPaymentRow[] = [];
 
   if (campaignIds.length > 0) {
@@ -265,15 +256,8 @@ export default async function AdminAdsPage({
       .in("campaign_id", campaignIds)
       .order("sort_order", { ascending: true });
 
-    const { data: impressionsRaw } = await supabase
-      .from("ad_impressions")
-      .select("campaign_id")
-      .in("campaign_id", campaignIds);
-
-    const { data: clicksRaw } = await supabase
-      .from("ad_clicks")
-      .select("campaign_id")
-      .in("campaign_id", campaignIds);
+    const { data: metricsRaw, error: metricsError } = await supabase.rpc("get_admin_ad_metrics", { p_campaign_ids: campaignIds });
+    if (metricsError) throw new Error("No se pudieron consultar las metricas publicitarias.");
 
     const { data: paymentsRaw } = await supabase
       .from("ad_payments")
@@ -292,8 +276,7 @@ export default async function AdminAdsPage({
       ...asset,
       url: assetUrls[index] ?? "",
     }));
-    impressions = (impressionsRaw ?? []) as MetricRow[];
-    clicks = (clicksRaw ?? []) as MetricRow[];
+    metrics = (metricsRaw ?? []) as MetricRow[];
     payments = (paymentsRaw ?? []) as AdPaymentRow[];
   }
 
@@ -318,8 +301,8 @@ export default async function AdminAdsPage({
 
   const businessMap = new Map(businesses.map((business) => [business.id, business]));
   const assetsByCampaign = getAssetsByCampaign(assets);
-  const impressionsByCampaign = countByCampaign(impressions);
-  const clicksByCampaign = countByCampaign(clicks);
+  const impressionsByCampaign = new Map(metrics.map((row) => [row.campaign_id, Number(row.total_impressions)]));
+  const clicksByCampaign = new Map(metrics.map((row) => [row.campaign_id, Number(row.total_clicks)]));
 
   const paymentByCampaign = new Map(
     payments.map((payment) => [
@@ -334,8 +317,8 @@ export default async function AdminAdsPage({
       campaign.requested_days !== null,
   ).length;
 
-  const totalImpressions = impressions.length;
-  const totalClicks = clicks.length;
+  const totalImpressions = metrics.reduce((total, row) => total + Number(row.total_impressions), 0);
+  const totalClicks = metrics.reduce((total, row) => total + Number(row.total_clicks), 0);
   const activeCampaigns = campaigns.filter(
     (campaign) => campaign.status === "active",
   ).length;

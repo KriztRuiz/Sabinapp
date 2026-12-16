@@ -1,0 +1,13 @@
+# L4 - Cierre I.5.1 y avance I.6 (privacidad de metricas)
+
+## I.5.1 activado
+Captura Render: 28d3773 Live en beta. Migracion l4_business_media_server_signing_permissions aplicada (docs/sql/sabinapp-l4-business-media-server-signing-permissions.sql). Anon: 0 objetos business-media, firma directa de objeto elegible rechazada en API. Service role: 17 rutas elegibles. /productos y /negocio/ferreteria-la-esperanza HTTP 200, URLs firmadas presentes y ninguna URL publica antigua. Se conservan 19 objetos. La caducidad de 600 s es la aplicada por el servidor; propietario/admin con acceso privado conservan sus capacidades de Storage; no se invalidan firmas anteriores ni cache.
+
+## I.6 - Telemetria y cupones
+- Inventario: page_views, contact_clicks, search_logs y coupon_redemptions vacias; 108 impresiones y 12 clics publicitarios existentes. No se eliminaron datos.
+- l4_restrict_individual_telemetry_reads aplicada; SQL docs/sql/sabinapp-l4-telemetry-privacy.sql. Se retiran todos los permisos directos anon/authenticated de page_views, contact_clicks, search_logs. Se conserva lectura propia de coupon_redemptions para perfil completo, no de otros usuarios; escritura directa revocada. Service role conserva permisos.
+- Nueva get_my_business_metrics(uuid): solo totales por negocio, adulto con perfil completo y propiedad o permiso admin.review_businesses. No incluye UUID de visitante, referrer ni user_agent. RPC disponible para futura interfaz; no se inventaron eventos ni se habilito captura de telemetria.
+- l4_admin_ad_aggregate_metrics aplicada; SQL docs/sql/sabinapp-l4-admin-ad-metrics.sql. get_admin_ad_metrics(uuid[]) solo adulto completo autorizado admin.manage_ads; maximo 100 IDs. Conserva el conteo total de filas de impresiones que usaba el panel anterior (incluidas apariciones); no cambia la definicion historica de CTR. Se elimina descarga de eventos individuales de Next.js en app/dashboard/admin/anuncios/page.tsx y el limite accidental del API por volumen de eventos. Se conserva el RPC de propietario get_owner_ad_metrics_v2.
+- Pruebas SQL con rollback: 3 perfiles activos x 14 negocios, permisos coincidentes; prueba de admin/no admin; nueva RPC coincide con totales de las 14 campanas aun simulando revocacion de tablas de eventos. RPC de propietario ejecutable tras revocacion simulada. Sin persistencia de fixtures.
+- ESLint y build Next 16.4.6, TypeScript, 30/30 paginas, exit 0.
+- PENDIENTE: docs/sql/sabinapp-l4-ad-event-privacy-permissions.sql se aplica solo tras confirmar nuevo deploy beta. Se mantienen ACL de eventos anteriores hasta entonces. Pendientes pruebas de panel admin real, cupón con datos efectivos, concurrencia, retencion y agregados historicos. No se certifica produccion.
