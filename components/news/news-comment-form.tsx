@@ -4,9 +4,10 @@ import { submitNewsComment } from "@/lib/news-comments/actions";
 type Props = {
   newsId: string;
   isAuthenticated: boolean;
+  canPublish: boolean;
 };
 
-export function NewsCommentForm({ newsId, isAuthenticated }: Props) {
+export function NewsCommentForm({ newsId, isAuthenticated, canPublish }: Props) {
   const saveComment = submitNewsComment.bind(null, newsId);
 
   if (!isAuthenticated) {
@@ -26,6 +27,15 @@ export function NewsCommentForm({ newsId, isAuthenticated }: Props) {
         >
           Iniciar sesión
         </Link>
+      </div>
+    );
+  }
+
+  if (!canPublish) {
+    return (
+      <div className="mt-5 rounded-2xl border border-gray-200 bg-white p-4 text-sm text-gray-700">
+        Tu cuenta aún no tiene habilitada la publicación de comentarios. Consulta el estado de tu perfil.
+        <Link href="/dashboard/perfil" className="ml-2 font-semibold text-orange-700 underline">Ver perfil</Link>
       </div>
     );
   }

@@ -65,6 +65,7 @@ export type PublicLandingReview = {
 
 export type PublicLandingReviewForm = {
   isAuthenticated: boolean;
+  canPublish: boolean;
   isEnabled: boolean;
 };
 

@@ -65,6 +65,7 @@ export default async function DashboardProfilePage({ searchParams }: PageProps) 
 
   const profile = data as ProfileRow | null;
   const profileComplete = isProfileComplete(profile);
+  const { data: ageGroup } = await supabase.rpc("get_my_age_group");
   const reportsResult = profileComplete && profile?.status === "active"
     ? await supabase.rpc("get_my_community_reports")
     : null;
@@ -92,6 +93,8 @@ export default async function DashboardProfilePage({ searchParams }: PageProps) 
           noticias, publicar reseñas y registrar negocios.
         </p>
       </header>
+
+      {ageGroup === "minor" && <p className="mt-6 rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">La publicación de reseñas y comentarios está temporalmente deshabilitada para cuentas adolescentes mientras se implementa la autorización de su representante. Puedes consultar contenido público y enviar reportes de seguridad.</p>}
 
       {params.message ? (
         <div className="mt-6 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm font-semibold text-amber-800">

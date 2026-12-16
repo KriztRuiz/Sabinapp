@@ -42,6 +42,15 @@ export function BusinessReviewForm({ data, mode = "create", review }: Props) {
     );
   }
 
+  if (!reviewForm.canPublish) {
+    return (
+      <div className="mt-6 rounded-2xl border border-gray-200 bg-white p-5 text-sm text-gray-700">
+        Tu cuenta aún no tiene habilitada la publicación de reseñas. Consulta el estado de tu perfil.
+        <Link href="/dashboard/perfil" className="ml-2 font-semibold text-orange-700 underline">Ver perfil</Link>
+      </div>
+    );
+  }
+
   return (
     <form
       action={saveReview}

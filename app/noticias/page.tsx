@@ -127,12 +127,14 @@ type PublicNewsCardProps = {
   item: LocalNewsRow;
   commentNotice: ReturnType<typeof getCommentNotice>;
   isAuthenticated: boolean;
+  canPublish: boolean;
 };
 
 function PublicNewsCard({
   item,
   commentNotice,
   isAuthenticated,
+  canPublish,
 }: PublicNewsCardProps) {
   const comments = (item.news_comments ?? [])
     .slice()
@@ -222,7 +224,7 @@ function PublicNewsCard({
                 Agregar comentario
               </summary>
 
-              <NewsCommentForm newsId={item.id} isAuthenticated={isAuthenticated} />
+              <NewsCommentForm newsId={item.id} isAuthenticated={isAuthenticated} canPublish={canPublish} />
             </details>
 
             {comments.length > 0 ? (
@@ -340,6 +342,7 @@ export default async function LocalNewsPage({ searchParams }: PageProps) {
 
   const commentNotice = getCommentNotice(searchParamsValue);
   const isAuthenticated = Boolean(user);
+  const { data: canPublish } = user ? await supabase.rpc("can_publish_my_community_content") : { data: false };
 
   return (
     <main className="min-h-screen bg-gradient-to-b from-orange-50 via-white to-sky-50 px-6 py-10 text-gray-950">
@@ -465,6 +468,7 @@ export default async function LocalNewsPage({ searchParams }: PageProps) {
                     item={item}
                                         commentNotice={commentNotice}
                                         isAuthenticated={isAuthenticated}
+                    canPublish={canPublish === true}
                   />
                 ))}
                 </div>
@@ -526,6 +530,7 @@ export default async function LocalNewsPage({ searchParams }: PageProps) {
                   item={selectedArchiveNews}
                                     commentNotice={commentNotice}
                                     isAuthenticated={isAuthenticated}
+                    canPublish={canPublish === true}
                 />
                 </div>
               </section>

@@ -169,6 +169,7 @@ function mapBusinessToLandingData(
   row: BusinessQueryRow,
   options?: {
     isAuthenticated?: boolean;
+    canPublish?: boolean;
     reviews?: PublicReviewRow[];
     reviewNotice?: PublicLandingData["reviewNotice"];
   },
@@ -290,6 +291,7 @@ function mapBusinessToLandingData(
     reviews,
     reviewForm: {
       isAuthenticated: options?.isAuthenticated ?? false,
+      canPublish: options?.canPublish ?? false,
       isEnabled: row.show_reviews_publicly,
     },
     reviewNotice: options?.reviewNotice,
@@ -462,8 +464,10 @@ export default async function PublicBusinessPage({ params, searchParams }: PageP
     : { data: [], error: null };
   if (reviewError) console.error("Public reviews unavailable", reviewError.code);
 
+  const { data: canPublish } = user ? await supabase.rpc("can_publish_my_community_content") : { data: false };
   const landingData = mapBusinessToLandingData(businessRow, {
     isAuthenticated: Boolean(user),
+    canPublish: canPublish === true,
     reviews: (reviewRows ?? []) as PublicReviewRow[],
     reviewNotice,
   });

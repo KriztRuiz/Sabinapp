@@ -69,6 +69,7 @@ export default async function DashboardPage() {
   const { data: isAdult } = await supabase.rpc("is_current_user_adult");
 
   if (isAdult !== true) {
+    const { data: ageGroup } = await supabase.rpc("get_my_age_group");
     return (
       <main className="mx-auto max-w-5xl px-6 py-10">
         <header className="flex flex-wrap items-start justify-between gap-4 border-b border-gray-200 pb-6">
@@ -83,6 +84,7 @@ export default async function DashboardPage() {
           <h2 className="text-xl font-semibold text-gray-950">Tu cuenta</h2>
           <p className="mt-3 text-sm text-gray-700">{profile?.full_name || "Sin nombre registrado"}</p>
           <p className="mt-1 text-sm text-gray-700">{profile?.email ?? user.email}</p>
+          {ageGroup === "minor" && <p className="mt-3 rounded-lg bg-amber-50 p-3 text-sm text-amber-900">Por ahora puedes consultar Sabinapp y enviar reportes de seguridad. Las reseñas y comentarios requieren que se habilite la autorización de tu representante.</p>}
           {!isProfileComplete && <p className="mt-3 text-sm text-amber-800">Completa tu perfil para participar.</p>}
           <Link href="/dashboard/perfil" className="mt-5 inline-flex rounded-lg border px-4 py-2 text-sm font-semibold">Ver o editar perfil</Link>
         </section>
