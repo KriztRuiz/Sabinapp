@@ -102,6 +102,8 @@ export default async function DashboardPage() {
     );
   }
 
+  const { data: pendingLegalDocuments, error: pendingLegalError } = await supabase.rpc("get_my_pending_account_legal_documents");
+
   const { data: roleRowsRaw } = await supabase
     .from("user_roles")
     .select("roles(key, name)")
@@ -300,6 +302,8 @@ export default async function DashboardPage() {
           </button>
         </form>
       </header>
+
+      {pendingLegalError ? <p className="mt-6 text-sm text-gray-600">No se pudo consultar el estado de tus documentos legales. <Link href="/dashboard/perfil/legal" className="underline">Consultar registros</Link></p> : Array.isArray(pendingLegalDocuments) && pendingLegalDocuments.length > 0 && <section className="mt-6 rounded-xl border border-amber-200 bg-amber-50 p-4 text-amber-950"><h2 className="font-bold">Documentos legales pendientes</h2><p className="mt-1 text-sm">Hay versiones nuevas que debes revisar. Tu historial anterior se conserva.</p><Link href="/dashboard/perfil/legal" className="mt-2 inline-flex font-semibold underline">Revisar documentos</Link></section>}
 
       {!isProfileComplete ? (
         <section className="mt-8 rounded-2xl border border-yellow-200 bg-yellow-50 p-6 shadow-sm">

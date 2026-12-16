@@ -819,6 +819,7 @@ export default async function Home() {
           )}
         </div>
       </section>
+      <footer className="mx-auto max-w-7xl border-t border-gray-200 px-6 py-6 text-sm text-gray-600"><Link href="/legal" className="font-semibold text-orange-700 underline">Centro legal y privacidad</Link></footer>
     </main>
   );
 }

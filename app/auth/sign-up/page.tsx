@@ -148,6 +148,8 @@ export default async function SignUpPage({ searchParams }: SignUpPageProps) {
             </span>
           </label>
 
+          <p className="text-sm text-gray-600">Consulta el <Link href="/legal" className="font-semibold text-orange-700 underline">centro legal</Link> y las versiones publicadas.</p>
+
           <TurnstileWidget
             submitLabel="Crear cuenta"
             className="w-full rounded-lg bg-gray-950 px-4 py-2.5 font-semibold text-white transition hover:bg-gray-800"
