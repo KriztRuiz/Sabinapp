@@ -22,6 +22,7 @@ export default async function MyLegalPage({searchParams}:{searchParams:Promise<{
   return <main className="mx-auto max-w-4xl space-y-6 px-6 py-10 text-gray-950">
     <Link href="/dashboard/perfil" className="font-semibold text-orange-700 underline">Volver al perfil</Link>
     <h1 className="text-3xl font-bold">Mis documentos legales</h1>
+    <Link href="/dashboard/perfil/privacidad" className="inline-flex font-semibold text-orange-700 underline">Solicitudes de privacidad y derechos ARCO</Link>
     <p className="text-gray-700">Aquí se conservan los registros vinculados a una versión concreta. El reconocimiento del aviso de privacidad no equivale a aceptar todos los tratamientos opcionales.</p>
     {profileResult.data?.privacy_accepted_at && <section className="rounded-xl border bg-white p-5">
       <h2 className="font-bold">Registro histórico anterior</h2>
