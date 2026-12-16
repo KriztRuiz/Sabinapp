@@ -1,0 +1,28 @@
+# L4.7 - Vinculacion de representantes legales (beta)
+
+## Decision del titular
+2026-12-15: se aprueba modelo de vinculacion privada adolescente/representante, revision manual y revocacion. Se autoriza consultar RENDER_GIT_COMMIT para verificar despliegues. No equivale a aprobar una forma documental concreta de acreditar representacion ni a autorizar el lanzamiento de cuentas adolescentes en produccion.
+
+## Diseno implementado
+- El adolescente con perfil completo genera un codigo privado de 32 caracteres hexadecimales aleatorios, valido 24 h. Se conserva SHA-256, no el codigo en claro en DB. Un nuevo codigo invalida el anterior; se puede cancelar. No se coloca en la URL ni se incluye en logs de aplicacion deliberadamente. Revisar logs de infraestructura.
+- El adulto con perfil completo presenta el codigo y el tipo de relacion. La solicitud se registra pendiente y consume el codigo; 5 solicitudes registradas por dia por adulto. No se permite buscar adolescentes por correo ni UUID.
+- Una solicitud pendiente o aprobada por adolescente. Ambas partes pueden consultar solo sus propias solicitudes sin identificadores de la contraparte y revocar. No da acceso a cuentas, correo, historiales o credenciales ajenas.
+- Administrador principal adulto y completo: consulta nombres y estado, puede rechazar, aprobar con referencia opaca EXP-... a expediente revisado, o revocar. No puede decidir solicitudes en las que es parte. No se reciben archivos de identidad en esta interfaz.
+- La aprobacion requiere que guardian_link_release.enabled=true y una version del protocolo. Por defecto enabled=false, protocolo NULL. La RPC can_publish_my_community_content verifica perfil propio, edad, aprobacion, version vigente, representante adulto activo completo y evidencia referenciada. Una revocacion, suspension del representante, cambio de version o desactivacion impide nuevas publicaciones. La mayoria de edad se resuelve con la edad declarada del perfil.
+- El permiso comunitario de reportes privados sigue disponible para menores con perfil completo; negocios/ads siguen reservados a adultos. Las publicaciones previamente realizadas no se eliminan al revocar.
+- SQL instalado en orden: docs/sql/sabinapp-l47-guardian-link-stage1.sql y docs/sql/sabinapp-l47-guardian-link-stage2.sql y docs/sql/sabinapp-l47-guardian-link-stage3.sql. Tablas guardian_link_invites, guardian_link_requests, guardian_link_release; RLS sin politicas directas, sin ACL de cliente. Nueve RPC inspeccionadas (incluida can_publish_my_community_content), anon sin EXECUTE, authenticated con validaciones internas. Advertencias de SECURITY DEFINER documentadas, no equivalen a certificacion.
+- UI: /dashboard/perfil/vinculacion y /dashboard/admin/usuarios/vinculaciones, enlaces desde perfil y usuarios/roles. Accion de aprobacion deshabilitada si no hay protocolo activo. Los mensajes de pausa de perfil/dashboard dependen del permiso efectivo.
+
+## Protocolo de evidencia (borrador, NO habilitar todavia)
+1. Antes del piloto real, definir con asesoria el documento/informacion estrictamente necesaria, el canal privado, responsable de custodia, comprobacion de identidad y facultades, y registro de decisiones. No considerar la posesion del codigo, casilla o relacion declarada prueba suficiente.
+2. El representante solicita voluntariamente la vinculacion; el administrador asigna una referencia opaca a un expediente privado separado, verifica las facultades y documenta la version del protocolo y alcance de la autorizacion. No introducir CURP, identificaciones, domicilios ni expedientes en la referencia.
+3. Rechazar si hay duda, conflicto de representacion, datos incongruentes o falta de evidencia. Mantener canal privado para denuncias y revocacion sin exigir acceso del representante al perfil del menor.
+4. Validar retencion y supresion, respaldo, incidentes, acceso interno y transicion a 18. El esquema actual usa cascada al eliminar perfiles participantes; evaluar necesidad legal de conservar evidencia minimizada antes de implementar ARCO/borrado.
+5. Solo tras revision profesional y pruebas aprobadas, registrar version del protocolo y habilitar el control. No existe accion publica ni administrativa de UI para activar ese control. No introducir datos reales de adolescentes durante beta de pruebas.
+
+## Evidencia y limites
+- Verificacion real /api/version: HTTP 200, commit 61cb745 coincide con GitHub. La ruta solo devuelve SHA corto de la rama beta.
+- Migraciones aplicadas, 3 tablas RLS y 0 permisos directos anon/authenticated verificados; 3 perfiles existentes, 0 invitaciones, 0 solicitudes, aprobacion deshabilitada.
+- El conector bloqueo la prueba transaccional de vinculacion con identidades sinteticas. No se intento eludir el bloqueo. Pendiente prueba integral: expiracion, reuso, aislamiento, duplicados, revocacion, rechazo, aprobacion con version vigente, cambio de version, concurrencia y mayoria de edad.
+- La invitacion y solicitud estan disponibles en beta para pruebas; no habilitar uso real de menores ni trasladar a produccion sin protocolo, aviso y validacion. La etapa 3 conserva el registro temporal al cancelar/consumir el codigo para mantener el intervalo de generacion; exige declaracion explicita en RPC, registra fecha y version beta-declaration-v1, sin valor de acreditacion por si sola. El limite diario cuenta solicitudes registradas, no todos los intentos invalidos. La lista esta limitada a 100 filas, sin paginacion. El canal de evidencia aun no existe; la referencia por si sola no verifica representacion.
+- Pendientes L4.8 versionado legal, L4.9 ARCO, L4.10 retencion, L4.11 avisos y L4.12 auditoria final.

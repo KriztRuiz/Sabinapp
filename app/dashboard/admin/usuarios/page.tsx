@@ -370,6 +370,7 @@ export default async function AdminUsersPage({
         <h1 className="mt-3 text-3xl font-black text-gray-950">
           Usuarios y roles
         </h1>
+          <Link href="/dashboard/admin/usuarios/vinculaciones" className="mt-3 inline-flex font-semibold text-orange-700 underline">Revisar vinculaciones de representantes</Link>
 
         <p className="mt-3 text-sm leading-6 text-gray-600">
           Busca usuarios, consulta sus estados y revisa

@@ -66,6 +66,7 @@ export default async function DashboardProfilePage({ searchParams }: PageProps) 
   const profile = data as ProfileRow | null;
   const profileComplete = isProfileComplete(profile);
   const { data: ageGroup } = await supabase.rpc("get_my_age_group");
+    const { data: canPublish } = ageGroup === "minor" ? await supabase.rpc("can_publish_my_community_content") : { data: false };
   const reportsResult = profileComplete && profile?.status === "active"
     ? await supabase.rpc("get_my_community_reports")
     : null;
@@ -94,7 +95,7 @@ export default async function DashboardProfilePage({ searchParams }: PageProps) 
         </p>
       </header>
 
-      {ageGroup === "minor" && <p className="mt-6 rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">La publicación de reseñas y comentarios está temporalmente deshabilitada para cuentas adolescentes mientras se implementa la autorización de su representante. Puedes consultar contenido público y enviar reportes de seguridad.</p>}
+      {ageGroup === "minor" && canPublish !== true && <p className="mt-6 rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">La publicación de reseñas y comentarios está temporalmente deshabilitada para cuentas adolescentes mientras se implementa la autorización de su representante. Puedes consultar contenido público y enviar reportes de seguridad.</p>}
 
       {params.message ? (
         <div className="mt-6 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm font-semibold text-amber-800">
@@ -340,6 +341,8 @@ export default async function DashboardProfilePage({ searchParams }: PageProps) 
           </div>
         )}
       </section>
+
+      <section className="mt-6 rounded-2xl border bg-white p-6"><h2 className="text-xl font-bold">Vinculación con representante legal</h2><Link href="/dashboard/perfil/vinculacion" className="mt-3 inline-flex font-semibold text-orange-700 underline">Consultar vinculaciones</Link></section>
 
       {reportsResult && <ActivityHistory
         title="Mis reportes comunitarios"
