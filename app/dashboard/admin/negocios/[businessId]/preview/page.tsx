@@ -1,3 +1,4 @@
+import { withItemPrices } from "@/lib/landing/item-prices";
 import { getPublicStorageUrl } from "@/lib/storage/public-storage-url";
 // app/dashboard/admin/negocios/[businessId]/preview/page.tsx
 
@@ -352,7 +353,6 @@ export default async function PublicBusinessPage({ params }: PageProps) {
         type,
         name,
         description,
-        price,
         currency,
         show_price,
         is_featured,
@@ -380,9 +380,9 @@ export default async function PublicBusinessPage({ params }: PageProps) {
     notFound();
   }
 
-  const landingData = mapBusinessToLandingData(
-    data as unknown as BusinessQueryRow,
-  );
+  const businessRow = data as unknown as BusinessQueryRow;
+  businessRow.business_items = await withItemPrices(supabase, businessRow.business_items ?? [], "private");
+  const landingData = mapBusinessToLandingData(businessRow);
 
   return (
     <>

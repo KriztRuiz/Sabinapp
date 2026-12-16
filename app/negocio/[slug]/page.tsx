@@ -1,3 +1,4 @@
+import { withItemPrices } from "@/lib/landing/item-prices";
 import { getPublicStorageUrl } from "@/lib/storage/public-storage-url";
 // app/negocio/[slug]/page.tsx
 
@@ -422,7 +423,6 @@ export default async function PublicBusinessPage({ params, searchParams }: PageP
         type,
         name,
         description,
-        price,
         currency,
         show_price,
         is_featured,
@@ -453,6 +453,7 @@ export default async function PublicBusinessPage({ params, searchParams }: PageP
   }
 
   const businessRow = data as unknown as BusinessQueryRow;
+  businessRow.business_items = await withItemPrices(supabase, businessRow.business_items ?? []);
 
   const adsResult = await getPublicAds({
     placement: "business_profile",

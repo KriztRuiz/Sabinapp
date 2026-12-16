@@ -1,3 +1,4 @@
+import { withItemPrices } from "@/lib/landing/item-prices";
 import { ActivityHistory, activityLabel } from "@/components/activity-history";
 import { getPublicStorageUrl } from "@/lib/storage/public-storage-url";
 // app/dashboard/negocios/[businessId]/edit/page.tsx
@@ -220,7 +221,6 @@ export default async function EditBusinessPage({
         type,
         name,
         description,
-        price,
         currency,
         show_price,
         is_featured,
@@ -283,6 +283,8 @@ export default async function EditBusinessPage({
       )}`,
     );
   }
+
+  businessRow.business_items = await withItemPrices(supabase, businessRow.business_items ?? [], "private");
 
   const business = {
     id: businessRow.id,

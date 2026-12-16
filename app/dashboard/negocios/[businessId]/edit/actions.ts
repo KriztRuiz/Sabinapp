@@ -2,6 +2,8 @@
 
 "use server";
 
+import { withItemPrices } from "@/lib/landing/item-prices";
+
 import { localDateTimeToIso } from "@/lib/time/sabinapp-time";
 
 import {
@@ -1979,7 +1981,7 @@ export async function updateBusinessItemDetails(
   const { data: currentItem, error: currentItemError } = await supabase
     .from("business_items")
     .select(
-      "id, type, name, description, price, currency, show_price, is_featured, is_active, image_url, image_storage_bucket, image_storage_path, image_alt, sort_order",
+      "id, type, name, description, currency, show_price, is_featured, is_active, image_url, image_storage_bucket, image_storage_path, image_alt, sort_order",
     )
     .eq("id", itemId)
     .eq("business_id", businessId)
@@ -1991,6 +1993,8 @@ export async function updateBusinessItemDetails(
       "No se pudo consultar el ítem o ya no está disponible.",
     );
   }
+
+  const [pricedItem] = await withItemPrices(supabase, [currentItem], "private");
 
   let uploadedStoragePath: string | null = null;
 
@@ -2095,7 +2099,7 @@ export async function updateBusinessItemDetails(
       item_type: currentItem.type,
       name: currentItem.name,
       description: currentItem.description,
-      price: currentItem.price,
+      price: pricedItem.price,
       currency: currentItem.currency,
       show_price: currentItem.show_price,
       is_featured: currentItem.is_featured,
@@ -2133,7 +2137,7 @@ export async function deleteBusinessItem(
   const { data: currentItem, error: currentItemError } = await supabase
     .from("business_items")
     .select(
-      "id, type, name, description, price, currency, show_price, is_featured, is_active, image_url, image_storage_bucket, image_storage_path, image_alt, sort_order",
+      "id, type, name, description, currency, show_price, is_featured, is_active, image_url, image_storage_bucket, image_storage_path, image_alt, sort_order",
     )
     .eq("id", itemId)
     .eq("business_id", businessId)
@@ -2145,6 +2149,8 @@ export async function deleteBusinessItem(
       "No se pudo consultar el ítem o ya no está disponible.",
     );
   }
+
+  const [pricedItem] = await withItemPrices(supabase, [currentItem], "private");
 
   const { data: deletedItem, error: deleteItemError } = await supabase
     .from("business_items")
@@ -2180,7 +2186,7 @@ export async function deleteBusinessItem(
       item_type: currentItem.type,
       name: currentItem.name,
       description: currentItem.description,
-      price: currentItem.price,
+      price: pricedItem.price,
       currency: currentItem.currency,
       show_price: currentItem.show_price,
       is_featured: currentItem.is_featured,

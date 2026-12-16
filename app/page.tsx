@@ -1,3 +1,4 @@
+import { withItemPrices } from "@/lib/landing/item-prices";
 import type { Metadata } from "next";
 import ExpiredEmailRedirect from "@/components/auth/expired-email-redirect";
 import { FixedAdBanner } from "@/components/ads/fixed-ad-banner";
@@ -134,7 +135,6 @@ async function getFeaturedProducts(supabase: SupabaseServerClient) {
       id,
       name,
       description,
-      price,
       currency,
       show_price,
       businesses!inner (
@@ -158,10 +158,8 @@ async function getFeaturedProducts(supabase: SupabaseServerClient) {
     return [];
   }
 
-  return shuffleItems((data ?? []) as unknown as FeaturedProductRow[]).slice(
-    0,
-    3,
-  );
+  const selected = shuffleItems((data ?? []) as unknown as Omit<FeaturedProductRow, "price">[]).slice(0, 3);
+  return withItemPrices(supabase, selected);
 }
 
 async function getPortalStats(

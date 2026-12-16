@@ -1,3 +1,4 @@
+import { withItemPrices } from "@/lib/landing/item-prices";
 import type { Metadata } from "next";
 import { FixedAdBanner } from "@/components/ads/fixed-ad-banner";
 import { PublicInterstitial } from "@/components/ads/public-interstitial";
@@ -171,7 +172,6 @@ export default async function PublicProductsPage({ searchParams }: PageProps) {
       type,
       name,
       description,
-      price,
       currency,
       show_price,
       is_featured,
@@ -199,7 +199,8 @@ export default async function PublicProductsPage({ searchParams }: PageProps) {
     .order("id", { ascending: true })
     .range(0, 999);
 
-  const allItems = ((data ?? []) as unknown as ProductRow[]).map(
+  const pricedItems = await withItemPrices(supabase, (data ?? []) as unknown as Omit<ProductRow, "price">[]);
+  const allItems = pricedItems.map(
     (item) => ({
       ...item,
       image_url: getPublicStorageUrl({
