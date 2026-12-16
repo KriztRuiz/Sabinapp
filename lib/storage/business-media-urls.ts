@@ -1,6 +1,6 @@
 import "server-only";
 
-import { createClient as createSupabaseClient } from "@supabase/supabase-js";
+import { createAdsAdminClient } from "@/lib/supabase/ads-admin";
 import type { createClient } from "@/lib/supabase/server";
 
 type ServerClient = Awaited<ReturnType<typeof createClient>>;
@@ -20,16 +20,26 @@ async function resolveBusinessMediaUrls(
   ))];
   if (!paths.length) return sources.map(() => null);
 
-  // Public pages use the anonymous role even when the visitor is signed in.
-  const client = scope === "public" ? createSupabaseClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
-    { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } },
-  ) : supabase;
+  // Privileged signing is restricted to paths explicitly authorized by the database.
+  const client = scope === "public" ? createAdsAdminClient() : supabase;
   const urls = new Map<string, string>();
   for (let offset = 0; offset < paths.length; offset += 100) {
+    const requested = paths.slice(offset, offset + 100);
+    let authorized = requested;
+    if (scope === "public") {
+      const { data, error } = await client.rpc("get_eligible_business_media_paths", {
+        p_paths: requested,
+      });
+      if (error) {
+        console.error("Public business media authorization failed", error.code);
+        continue;
+      }
+      const allowed = new Set(((data ?? []) as { path: string }[]).map((row) => row.path));
+      authorized = requested.filter((path) => allowed.has(path));
+    }
+    if (!authorized.length) continue;
     const { data, error } = await client.storage.from(BUCKET)
-      .createSignedUrls(paths.slice(offset, offset + 100), SIGNED_SECONDS);
+      .createSignedUrls(authorized, SIGNED_SECONDS);
     if (error) {
       console.error("Business media signing failed", scope);
       continue;
