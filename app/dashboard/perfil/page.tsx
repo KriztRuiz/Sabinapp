@@ -346,6 +346,8 @@ export default async function DashboardProfilePage({ searchParams }: PageProps) 
 
       <section className="mt-6 rounded-2xl border bg-white p-6"><h2 className="text-xl font-bold">Documentos legales y privacidad</h2><Link href="/dashboard/perfil/legal" className="mt-3 inline-flex font-semibold text-orange-700 underline">Consultar mis registros legales</Link></section>
 
+      <section className="mt-6 rounded-2xl border bg-white p-6"><h2 className="text-xl font-bold">Estadísticas personales</h2><Link href="/dashboard/perfil/estadisticas" className="mt-3 inline-flex font-semibold text-orange-700 underline">Consultar mis preferencias</Link></section>
+
       {reportsResult && <ActivityHistory
         title="Mis reportes comunitarios"
         description="Consulta el estado de tus reportes. Los datos de otros usuarios y las notas administrativas son privados."
