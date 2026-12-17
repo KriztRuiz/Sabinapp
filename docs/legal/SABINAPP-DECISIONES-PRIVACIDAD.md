@@ -36,3 +36,13 @@ Verificar normativa vigente y representación aplicable con asesoría puntual. L
 6. Lint/build, pruebas beta, revisión profesional y salida P0.
 
 No se aprueban plazos concretos de retención todavía. No modificar ni eliminar registros existentes sin plan.
+
+## Decision del fundador - 2026-12-16: patrimonio estadistico y resumen personal
+
+Se aprueba maximizar la conservacion de informacion con utilidad comercial, historica o funcional, siempre que sea licita, necesaria y proporcional a una finalidad documentada. Se permite un archivo estadistico sin fecha de caducidad predeterminada para datos efectivamente disociados, sujeto a revision periodica del riesgo de reidentificacion y de la finalidad. No se autoriza conservar indefinidamente todo dato personal por defecto ni captar datos por una utilidad futura indeterminada.
+
+Se aprueba incluir a adolescentes de 13 a 17 anos en el futuro resumen personal Sabinapp Wrapped, sin exclusion automatica por edad. Esta decision ajusta el requisito anterior de no crear perfiles conductuales: se admiten contadores personales minimizados para una funcionalidad voluntaria, privada y solicitada por el propio usuario; se mantiene la prohibicion de publicidad conductual, venta de perfiles, inferencias sensibles y recomendaciones comerciales basadas en el comportamiento de menores. La vinculacion general del representante no acredita consentimiento especifico para esta finalidad adicional.
+
+Condiciones de salida: aviso claro y versionado; autorizacion especifica del representante acreditado y asentimiento del adolescente; opcion desactivada inicialmente para toda cuenta; activacion solo despues de pruebas y revision profesional. Revocacion sencilla, sin afectar funciones esenciales; transicion a 18 con nueva eleccion propia. No permitir acceso automatico del representante a resumenes de actividad ni publicar clasificaciones individuales. Los derechos legales de representacion se tramitan por el canal privado correspondiente. Compartir sera una accion voluntaria del titular sobre una vista previa minimizada, sin identificadores, edad, ubicaciones precisas, historiales ni inferencias sensibles. No compartir automaticamente.
+
+No se habilita recoleccion adicional, aprobacion de menores, publicacion de documentos legales ni purgas por esta decision. Los plazos concretos de evidencia personal y eventos brutos siguen sujetos a validacion. Vease SABINAPP-L410-RETENCION-DATOS.md y SABINAPP-L410-ESTADISTICAS-HISTORICAS.md.
